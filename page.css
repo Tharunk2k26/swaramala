@@ -85,7 +85,7 @@ input:not([type]),input[type=email],textarea{font:inherit;color:inherit;backgrou
 form button{font-weight:500;min-height:48px;padding:12px 28px;border:0;border-radius:24px;background:var(--ink);color:#fff;justify-self:start}form button:hover{background:var(--accent)}
 .trap{position:absolute;left:-9999px}
 .scroll{overflow-x:auto;margin:24px 0}table{border-collapse:collapse;width:100%;min-width:820px;font-size:16px;line-height:1.5}caption{text-align:left;font-weight:500;padding-bottom:10px}
-th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);font-weight:400}thead th{color:var(--quiet)}tbody th{font-weight:500}
+th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);font-weight:400}thead th{color:var(--quiet)}.compare{min-width:640px;font-size:17px}.compare thead th{color:var(--ink);font-size:22px;font-weight:500}.compare td,.compare thead th{width:17%}tbody th{font-weight:500}
 
 footer{border-top:1px solid var(--line);padding:44px max(24px,calc(50vw - 590px));font-size:15px;color:var(--quiet)}
 footer>div{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px 60px}footer strong{color:var(--ink);font-weight:600}

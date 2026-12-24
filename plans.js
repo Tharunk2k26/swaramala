@@ -1,9 +1,9 @@
 // Prices in rupees before GST. Characters are per month; `extra` is the price of each further 10,000.
 const PLANS = [
-  { id: "angan", name: "Angan", hi: "आँगन", means: "the courtyard", for: "Trying it out", price: 0, chars: 10000, extra: null, voices: 0 },
-  { id: "dukaan", name: "Dukaan", hi: "दुकान", means: "the shop", for: "Creators and small shops", price: 499, chars: 300000, extra: 20, voices: 1 },
-  { id: "bazaar", name: "Bazaar", hi: "बाज़ार", means: "the market", for: "Apps and growing teams", price: 1999, chars: 1500000, extra: 16, voices: 10 },
-  { id: "mela", name: "Mela", hi: "मेला", means: "the fair", for: "Call centres and publishers", price: 9999, chars: 10000000, extra: 12, voices: 50 },
+  { id: "free", name: "Free", for: "Trying it out", price: 0, chars: 10000, extra: null, voices: 0 },
+  { id: "pro", name: "Pro", for: "Creators and small shops", price: 499, chars: 300000, extra: 20, voices: 1 },
+  { id: "max", name: "Max", for: "Apps and growing teams", price: 1999, chars: 1500000, extra: 16, voices: 10 },
+  { id: "ultra", name: "Ultra", for: "Call centres and publishers", price: 9999, chars: 10000000, extra: 12, voices: 50 },
 ];
 const GST = 0.18;
 
