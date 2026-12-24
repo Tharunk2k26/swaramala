@@ -40,7 +40,7 @@ section{padding:100px max(24px,calc(50vw - 590px));display:grid;gap:22px}
 @keyframes fade{from{opacity:0}}
 .mala li{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;animation:arrive .8s cubic-bezier(.2,.8,.2,1) calc(var(--d)*45ms) backwards,breathe 5s ease-in-out calc(var(--d)*.3s) infinite}
 .mala li:has(button:hover,button:focus-visible){z-index:1}
-.mala li::before{content:"";position:absolute;inset:-55%;border-radius:50%;background:radial-gradient(closest-side,oklch(.8 .15 var(--h)/.8),#fff0);opacity:var(--v,0);scale:calc(.6 + .7*var(--v,0));will-change:opacity,scale;pointer-events:none}
+.mala li::before{content:"";position:absolute;inset:-32%;border-radius:50%;background:radial-gradient(closest-side,oklch(.8 .15 var(--h)/.8),#fff0);opacity:var(--v,0);scale:calc(.6 + .7*var(--v,0));will-change:opacity,scale;pointer-events:none}
 .mala .string{inset:0;translate:none;animation:none}.mala .string::before{content:none}
 .thread{display:block;width:100%;fill:none;overflow:visible}.thread.small{display:none}
 .thread path{stroke:#b79a5b;stroke-width:1.3;stroke-dasharray:1;animation:draw 1.2s ease-out backwards}.thread circle{fill:#e6cf96;stroke:#a5864a;stroke-width:1;animation:fade .6s .9s backwards}
@@ -110,6 +110,8 @@ footer>div{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px 60px}footer s
  #links a{font-size:20px;padding:13px 0;border-bottom:1px solid var(--line)}#links [href="/contact"]{margin-top:16px;padding:13px;border:0;text-align:center;font-size:18px}
  /* three strands under the headline, with Hindi hanging in the middle */
  #listen{padding-top:34px;gap:22px}.top{position:static;width:auto;gap:14px;padding:0 0 24px}#listen h1{font-size:clamp(35px,10.6cqw,56px)}.top .lead{font-size:18px;max-width:30ch}
+ .mala li::before{content:none}
+ @supports not selector(:popover-open){.menu{display:none}#links{display:flex;flex-wrap:wrap;gap:4px 18px}nav{height:auto;flex-wrap:wrap;padding-block:8px}}
  .mala{aspect-ratio:350/292;max-width:440px;margin:auto}.mala li{left:var(--a);top:var(--b)}.thread{display:none}.thread.small{display:block}
  .mala button{--s:min(44px,12.6cqw);font-size:19px}.mala [value=Hindi]{--s:min(72px,20cqw);font-size:31px}
  .player{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:16px;padding:24px 20px 26px}.player .time{order:3;margin-top:-6px}#play{width:68px;height:68px;order:2}.say{font-size:25px}#listen .small{text-align:center}}
