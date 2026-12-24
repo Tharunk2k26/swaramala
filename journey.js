@@ -57,6 +57,11 @@ const ripples = (() => { // a tileable map of small waves
 // ---------- shared pieces
 const canvas = document.getElementById("world");
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+{ // Without a real graphics chip the page stays as text on its plain background. Drawn in software, the scenes would hang it,
+  // and Google's crawler gave up on it.
+  const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
+  if (/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) throw Error("No graphics chip, so no 3D scenes");
+}
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 let pmrem = new T.PMREMGenerator(renderer);
 
