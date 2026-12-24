@@ -18,7 +18,7 @@ function stop() { audio?.pause(); audio = null; button.classList.remove("on"); b
 function start() {
   const mine = audio = new Audio(clip().src), failed = () => { if (audio === mine) { stop(); $("note").textContent = "The clip didn’t load. Press play to try again."; } };
   button.classList.add("on"); button.setAttribute("aria-label", "Stop"); $("note").textContent = "";
-  mine.onended = () => audio === mine && stop(); mine.onerror = failed; mine.play().catch(failed); requestAnimationFrame(follow);
+  mine.onended = () => audio === mine && stop(); mine.onerror = failed; mine.play().catch(failed); wake();
 }
 function offer(name, values) { // keeps the earlier choice where it still exists
   const box = $("pick-" + name), at = Math.max(0, values.indexOf(chosen(name)));
@@ -36,15 +36,26 @@ function show() {
 function change(refill) { const playing = audio; stop(); refill(); show(); if (playing && clip()) start(); } // carry on in the new voice
 $("pick-model").onchange = () => change(voices);
 $("pick-voice").onchange = () => change(() => {});
-$("mala").onclick = e => { const b = e.target.closest("button"); if (b) change(() => { language = b.value; models(); voices(); }); };
+$("mala").onclick = e => { const b = e.target.closest("button"); if (b) { change(() => { language = b.value; models(); voices(); }); tap = { from: beads.indexOf(b), at: performance.now() }; wake(); } };
 button.onclick = () => audio ? stop() : start();
 beads.forEach(b => { if (CLIPS.languages[b.value]) b.dataset.when = "now"; });
 models(); voices(); show();
-function follow() { // the time, and the sound travelling out along the garland
+const heard = beads.map(() => 0); // how strongly each bead is sounding, eased so it never jumps
+let tap = null; // a touched bead sends one ripple along the garland
+let running = false; const wake = () => { if (!running) { running = true; requestAnimationFrame(follow); } }; // one loop at a time
+function follow() { // the time, and the voice travelling out along the garland from the language that is speaking
   const env = audio ? clip().env : [0], at = audio ? audio.currentTime * 25 : 0, from = beads.findIndex(b => b.value === language);
   $("at").textContent = clock(at / 25); $("bar").style.transform = `scaleX(${Math.min(1, at / env.length)})`;
-  if (!calm) beads.forEach((b, i) => b.style.setProperty("--loud", audio ? (1 + .42 * (env[Math.floor(at - Math.abs(i - from) * .9)] || 0)).toFixed(3) : 1));
-  if (audio) requestAnimationFrame(follow);
+  const since = tap ? performance.now() - tap.at : 0; if (since > 1500) tap = null;
+  let moving = !!audio || !!tap;
+  if (!calm) beads.forEach((b, i) => {
+    const voice = audio ? Math.min(1, (env[Math.floor(at - Math.abs(i - from) * 1.2)] || 0) * 1.15) ** 1.5 : 0; // peaks stand out, so syllables read as beats
+    const want = Math.max(voice, tap ? .9 * Math.exp(-((since / 50 - Math.abs(i - tap.from)) ** 2) / 2.5) * (1 - since / 1500) : 0);
+    heard[i] += (want - heard[i]) * (want > heard[i] ? .45 : .14); if (heard[i] < .004) heard[i] = 0; else moving = true;
+    b.parentNode.style.setProperty("--v", heard[i].toFixed(3));
+  });
+  button.style.setProperty("--v", heard[from].toFixed(3));
+  if (moving) requestAnimationFrame(follow); else running = false;
 }
 }
 
