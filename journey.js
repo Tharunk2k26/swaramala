@@ -298,7 +298,7 @@ const PLACES = {
     s.add(leaves(rows, .5, ["#4a7a3a", "#5d8f45", "#3d6a33", "#74a04c"], { narrow: true, heart: "#22391a", flat: 1.15 }));
     s.add(leaves([...Array(46)].map((_, i) => [(i % 2 ? 1 : -1) * rnd(48, 170), rnd(3, 7), rnd(-90, 170), rnd(6, 10), 480]), 1.35, ["#567d36", "#6f9340", "#446a32", "#8aa14b"]));
     const fog = mist(s, 16, () => V(rnd(-170, 170), rnd(0, 8), rnd(40, 130)), 34, "#ffe3c4", .3), flock = birds(s, 26, V(20, 62, 20), 60, 1.1, "#4a3540");
-    return { s, shift: .17, cam: p => [V(mix(0, 5, p), mix(4.2, 15, p), mix(232, 128, ease(p))), V(0, mix(27, 30, p), 0)], fov: 32, tick(t) { pool.onTick(t); fog(t); flock(t); } };
+    return { s, near: 2, shift: .17, cam: p => [V(mix(0, 5, p), mix(4.2, 15, p), mix(232, 128, ease(p))), V(0, mix(27, 30, p), 0)], fov: 32, tick(t) { pool.onTick(t); fog(t); flock(t); } };
   },
 
   peacock() {
@@ -344,7 +344,7 @@ const PLACES = {
     const sun = V(-.75, .2, -.5), s = world({ top: "#6b5a4a", mid: "#e08a3c", low: "#ffc772", sun, from: V(-.55, .5, .65), glow: "#ffb040", light: "#ffc987", power: 3.6, ambient: .7, clouds: .4, haze: [10, 62], reach: 9 });
     const run = { value: 0 }, soil = grain("#a07a3c", .2, 40, 40); add(s, new T.PlaneGeometry(160, 160).rotateX(-PI / 2), std({ map: soil }));
     const straw = ["#d9a441", "#c98f34", "#b0822c", "#e7bd63", "#9c8834"], far = grass(26000, 50, 15, .6, straw, run), near = grass(15000, 50, 7, .2, straw, run); far.position.z = -8.1; near.position.z = 2.6; s.add(far, near);
-    const strips = [0, 1].map(() => {
+    const strips = [0, 1, 2].map(() => {
       const g = new T.Group(), bark = grain("#6a4c34", .3, 2, 5, (g, w, h) => { for (let i = 0; i < 240; i++) { g.fillStyle = `rgba(25,12,5,${rnd(.1, .4)})`; g.fillRect(rnd(w), rnd(h), rnd(1, 3), rnd(14, 60)); } }), wood = std({ map: bark, bumpMap: bark, bumpScale: 3, roughness: 1 }), red = rock(grain("#a5583a", .16, 1, 1, blocks), 2.4), spots = [], parts = new T.Group();
       for (let i = 0; i < 15; i++) { const x = rnd(-30, 30), z = rnd(-24, -7), h = rnd(5, 9); const tips = []; for (let k = 0; k < 5; k++) { const c = [x + rnd(-1.9, 1.9), h + rnd(-1.8, .9), z + rnd(-1.5, 1.5), rnd(.8, 1.5), 95]; spots.push(c); tips.push(c); } trunk(parts, wood, x, z, h, .2, tips); }
       const ruin = new T.Group(); ruin.position.set(8, 0, -13); parts.add(ruin); add(ruin, box(5, .7, 5), red); chhatri(ruin, 1.9, 3, red, red, red, 0, .7, 0);
@@ -352,7 +352,7 @@ const PLACES = {
     });
     s.userData.sun.shadow.normalBias = .06; let cat; actor("tiger", 1.05, .62).then(a => { cat = a; a.traverse(m => { if (m.isMesh) { m.material.side = T.FrontSide; m.receiveShadow = false; m.material.color.setScalar(1.2); /* its file has inner surfaces that would show through the legs */ m.material.bumpMap = m.material.map; m.material.bumpScale = 1.2; } }); a.rotation.y = PI / 2; s.add(a); });
     const dust = mist(s, 9, () => V(rnd(-14, 14), rnd(.2, 1), rnd(-6, -1)), 3.4, "#ffd58a", .22), flock = birds(s, 9, V(0, 10, -26), 16, .3, "#3a2a1c");
-    return { s, shift: -.18, fov: 28, cam: p => { const a = mix(.42, -.5, ease(p)), r = mix(6.6, 5.6, p); return [V(sin(a) * r, mix(.75, 1.15, p), cos(a) * r), V(.05, .6, 0)]; }, tick(t, dt) { run.value += dt * 4.4; soil.offset.x = run.value / 160 * 40; strips.forEach((g, i) => { g.position.x = (((i * 60 - run.value) % 120) + 180) % 120 - 60; }); cat?.tick(dt); dust(t); flock(t); } };
+    return { s, shift: -.18, fov: 28, cam: p => { const a = mix(.42, -.5, ease(p)), r = mix(6.6, 5.6, p); return [V(sin(a) * r, mix(.75, 1.15, p), cos(a) * r), V(.05, .6, 0)]; }, tick(t, dt) { run.value += dt * 4.4; soil.offset.x = run.value / 160 * 40; strips.forEach((g, i) => { g.position.x = (((i * 60 - run.value) % 180) + 270) % 180 - 90; }); cat?.tick(dt); dust(t); flock(t); } };
   },
 
   elephant() {
@@ -502,27 +502,28 @@ const screen = new T.Scene(); const sheet = new T.Mesh(new T.PlaneGeometry(2, 2)
 
 // ---------- running it
 const sections = [...document.querySelectorAll("[data-place]")].map(el => ({ el, name: el.dataset.place, place: null })), camera = new T.PerspectiveCamera(30, 1, .1, 4000), label = document.getElementById("place");
-let W = 0, H = 0, quality = min(devicePixelRatio, 2), slow = .012, since = 0, t = 12, before = 0, shown = -1;
+let W = 0, H = 0, quality = min(devicePixelRatio, 2), slow = .012, since = 0, t = 12, before = 0, shown = -1, resize = false;
 function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); next.setSize(W * quality, H * quality); door.uniforms.aspect.value = W / H; stale = 2; }
 addEventListener("resize", size); size(); addEventListener("scroll", () => { stale = 2; }, { passive: true });
 const build = i => { const s = sections[i]; if (s && !s.place && !s.broken) try { s.place = PLACES[s.name](); } catch (e) { s.broken = true; console.warn(`${s.name} is not shown:`, e); } return s?.place; };
 function look(place, p) {
   const [from, at] = place.cam(calm ? .5 : clamp(p)), a = W / H, narrow = W < 900;
-  camera.aspect = a; camera.fov = place.fov * (a < 1 ? 1 + (1 - a) * .75 : a < 1.5 ? 1 + (1.5 - a) * .2 : 1); camera.position.copy(from); camera.lookAt(at);
+  camera.aspect = a; camera.near = place.near || .1; camera.fov = place.fov * (a < 1 ? 1 + (1 - a) * .75 : a < 1.5 ? 1 + (1.5 - a) * .2 : 1); camera.position.copy(from); camera.lookAt(at);
   camera.setViewOffset(W, H, narrow ? 0 : -W * place.shift, narrow ? H * (a < .75 ? .2 : .16) : 0, W, H); camera.updateProjectionMatrix();
   place.s.userData.dome.position.copy(camera.position);
 }
 function draw(ms) {
   const dt = calm ? 0 : clamp(ms / 1000 - before, 0, .06); before = ms / 1000; if (calm && stale-- <= 0) return;
+  if (resize) { resize = false; size(); } // before drawing: this empties the canvas, so after drawing it would show as a blink
   t += dt; clock.value = t;
   const rects = sections.map(s => s.el.getBoundingClientRect()); let i = 0; while (i < rects.length - 1 && rects[i + 1].top <= 0) i++;
   const loud = self.voiceLevel?.() || 0, part = j => (H - rects[j].top) / (H + rects[j].height), a = build(i), open = i + 1 < rects.length ? clamp(1 - rects[i + 1].top / H) : 0;
   if (!a) return;
   a.s.userData.dome.material.uniforms.t.value = t; a.tick(t, dt, part(i), loud); look(a, i ? part(i) : clamp(-rects[0].top / rects[0].height)); renderer.setRenderTarget(null); renderer.autoClear = true; renderer.render(a.s, camera);
   const b = open > .001 && sections[i + 1].place; if (b) { b.s.userData.dome.material.uniforms.t.value = t; b.tick(t, dt, part(i + 1), loud); look(b, part(i + 1)); renderer.setRenderTarget(next); renderer.render(b.s, camera); renderer.setRenderTarget(null); door.uniforms.k.value = open; renderer.autoClear = false; renderer.render(screen, camera); }
-  const now = open > .55 ? i + 1 : i; if (now !== shown) { shown = now; slow = .012; since = ms; const q = sections[now].quality || min(devicePixelRatio, 2); if (q !== quality) { quality = q; size(); } label.textContent = sections[now].el.dataset.name; label.classList.toggle("left", sections[now].el.classList.contains("right")); sections.forEach((s, j) => { const h = s.place?.s.userData.sun.shadow; if (h?.map && abs(j - now) > 1) { h.map.dispose(); h.map = null; } }); } // far places give their shadow memory back
+  const now = open > .55 ? i + 1 : i; if (now !== shown) { shown = now; slow = .012; since = ms; const q = sections[now].quality || min(devicePixelRatio, 2); if (q !== quality) { quality = q; resize = true; } label.textContent = sections[now].el.dataset.name; label.classList.toggle("left", sections[now].el.classList.contains("right")); sections.forEach((s, j) => { const h = s.place?.s.userData.sun.shadow; if (h?.map && abs(j - now) > 1) { h.map.dispose(); h.map = null; } }); } // far places give their shadow memory back
   // draws less sharply only where this machine can't keep up; loading pauses and the moment between two places don't count
-  if (dt && dt < .055 && !b && ms - since > 1500) { slow = slow * .97 + dt * .03; const least = slow > .034 ? .8 : min(devicePixelRatio, 1.3); if (slow > .0205 && quality > least) { sections[now].quality = quality = max(least, quality * .88); slow = .012; since = ms; size(); } }
+  if (dt && dt < .055 && !b && ms - since > 1500) { slow = slow * .97 + dt * .03; const least = slow > .034 ? .8 : min(devicePixelRatio, 1.3); if (slow > .0205 && quality > least) { sections[now].quality = quality = max(least, quality * min(.88, (.0167 / slow) ** .5)); slow = .012; since = ms; resize = true; } }
 }
 renderer.setAnimationLoop(draw);
 canvas.addEventListener("webglcontextlost", () => canvas.classList.remove("on"));
