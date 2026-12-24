@@ -11,46 +11,32 @@
 <meta property="og:title" content="Indian text to speech prices in rupees, with a free plan | Swaramala"><meta property="og:description" content="Planned prices for Swaramala’s Indian voices: ₹0, ₹499, ₹1,999 and ₹9,999 a month before GST. Work out your monthly bill. Not on sale yet.">
 <meta property="og:url" content="https://swaramala.pages.dev/prices">
 <meta property="og:image" content="https://swaramala.pages.dev/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Mukta:wght@400;600;800&family=Noto+Sans+Meetei+Mayek&family=Noto+Sans+Ol+Chiki&display=swap">
-<link rel="stylesheet" href="site.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"><link rel="modulepreload" href="journey.js">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..600&family=Anek+Devanagari:wght@400..600&display=swap">
+<link rel="stylesheet" href="page.css">
 </head>
 <body>
-<canvas id="world" aria-hidden="true"></canvas>
-<nav aria-label="Main">
-  <a class="logo" href="/">Swaramala <span lang="hi">स्वरमाला</span></a>
-  <div><a href="/#listen">Listen</a><a href="/#languages">Languages</a><a href="/models">Models</a><a href="/prices" aria-current="page">Prices</a><a href="/questions">Questions</a><a href="/contact">Contact</a></div>
-</nav>
-<p id="place" aria-hidden="true"></p>
-
+<nav aria-label="Main"><a class="logo" href="/">Swaramala</a><div><a href="/#listen">Listen</a><a href="/#languages">Languages</a><a href="/models">Models</a><a href="/prices" aria-current=page>Prices</a><a href="/questions">Questions</a></div><a class="btn" href="/contact">Contact</a></nav>
 <main>
-<section id="prices" data-place="desert" data-name="Camel caravan, Thar desert" style="--shade:#0b5fa5"><div class="copy">
+<section>
   <h1>Prices in rupees</h1>
-  <p class="lead">The prices we plan to launch with, before 18% GST. You can’t buy a plan yet. Languages are added as each one is ready, and voice copying is included only once it sounds like the speaker. 10,000 characters is about 11 minutes of speech.</p>
-</div>
-<div class="full">
+  <p class="lead">The prices we plan to launch with, before 18% GST. You can’t buy a plan yet. Voice copying is included only once it sounds like the speaker.</p>
   <div class="plans">
-    <article style="--c:#0b8043"><h3><span lang="hi">आँगन</span>Angan</h3><p>Trying it out</p><p class="rs">₹0<small>a month</small></p><p><strong>10,000</strong> characters, no extra use</p><p>Our ready-made voices only</p><button class="btn" id="see-angan" aria-label="See monthly cost for Angan">See monthly cost</button></article>
-    <article style="--c:#c23a0b"><h3><span lang="hi">दुकान</span>Dukaan</h3><p>Creators and small shops</p><p class="rs">₹499<small>a month</small></p><p><strong>3 lakh</strong> characters, then ₹20 per 10,000</p><p><strong>1</strong> copied voice</p><button class="btn" id="see-dukaan" aria-label="See monthly cost for Dukaan">See monthly cost</button></article>
-    <article style="--c:#b5134f"><h3><span lang="hi">बाज़ार</span>Bazaar</h3><p>Apps and growing teams</p><p class="rs">₹1,999<small>a month</small></p><p><strong>15 lakh</strong> characters, then ₹16 per 10,000</p><p><strong>10</strong> copied voices</p><button class="btn" id="see-bazaar" aria-label="See monthly cost for Bazaar">See monthly cost</button></article>
-    <article style="--c:#5b2a86"><h3><span lang="hi">मेला</span>Mela</h3><p>Call centres and publishers</p><p class="rs">₹9,999<small>a month</small></p><p><strong>1 crore</strong> characters, then ₹12 per 10,000</p><p><strong>50</strong> copied voices</p><button class="btn" id="see-mela" aria-label="See monthly cost for Mela">See monthly cost</button></article>
+    <article><h3><span lang="hi">आँगन</span>Angan</h3><p class="quiet">Trying it out</p><p class="rs">₹0<small>a month</small></p><p><strong>10,000</strong> characters, no extra use</p><p>Our ready-made voices only</p><button class="btn plain" id="see-angan" aria-label="See monthly cost for Angan">See monthly cost</button></article>
+    <article><h3><span lang="hi">दुकान</span>Dukaan</h3><p class="quiet">Creators and small shops</p><p class="rs">₹499<small>a month</small></p><p><strong>3 lakh</strong> characters, then ₹20 per 10,000</p><p><strong>1</strong> copied voice</p><button class="btn plain" id="see-dukaan" aria-label="See monthly cost for Dukaan">See monthly cost</button></article>
+    <article><h3><span lang="hi">बाज़ार</span>Bazaar</h3><p class="quiet">Apps and growing teams</p><p class="rs">₹1,999<small>a month</small></p><p><strong>15 lakh</strong> characters, then ₹16 per 10,000</p><p><strong>10</strong> copied voices</p><button class="btn plain" id="see-bazaar" aria-label="See monthly cost for Bazaar">See monthly cost</button></article>
+    <article><h3><span lang="hi">मेला</span>Mela</h3><p class="quiet">Call centres and publishers</p><p class="rs">₹9,999<small>a month</small></p><p><strong>1 crore</strong> characters, then ₹12 per 10,000</p><p><strong>50</strong> copied voices</p><button class="btn plain" id="see-mela" aria-label="See monthly cost for Mela">See monthly cost</button></article>
   </div>
-  <div class="khata">
-    <div><h3>Work out your bill</h3><label for="chars">Characters you need each month</label><p class="big" id="need"></p><input type="range" id="chars" min="0" max="100" value="55"><p id="advice" role="status"></p></div>
-    <div class="bahi"><dl id="paper"></dl></div>
-  </div>
-</div></section>
+</section>
+
+<section class="tint two">
+  <div><h2>Work out your bill</h2><label for="chars">Characters you need each month</label><p class="rs" id="need"></p><input type="range" id="chars" min="0" max="100" value="55"><p id="advice" role="status"></p><p class="small">10,000 characters is about 11 minutes of speech.</p></div>
+  <dl id="paper"></dl>
+</section>
 </main>
-
-<footer><div>
-  <p>Speech data: <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted for training, and one speaker’s voice copied for the clips. Built on <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, Apache 2.0.</p>
-  <p>3D models, changed by us (resized, relit, surfaces adjusted, new skeletons and walks for the elephant and camel, a cloth added to the elephant, parts of the temple hidden), all <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: <a href="https://sketchfab.com/3d-models/running-tiger-fc2c7fd74dd04e39935803b884c77258">Running Tiger</a> by Amil (francescolima74), <a href="https://sketchfab.com/3d-models/walking-elephant-2705e7483341479e8015d996cd766611">walking elephant</a> by Erina eka syaharani, <a href="https://sketchfab.com/3d-models/camel-44ef2ea4b50a49e395e5e3ebbdc99f98">camel</a> by omarme37, <a href="https://sketchfab.com/3d-models/south-indian-temple-modular-kit-25f0176668004faa98ec351e04e58920">South Indian Temple - Modular Kit</a> by rSquare, <a href="https://sketchfab.com/3d-models/stylized-lotus-flower-12768caa111f446b8796e70f9cc53a23">Stylized Lotus Flower</a> by Kigha. We made the other scenes. 3D engine: three.js (MIT). Fonts: Tiro Devanagari, Mukta and Noto Sans (SIL Open Font License).</p>
-</div></footer>
-
+<footer><div><p><strong>Swaramala</strong> <span lang="hi">स्वरमाला</span><br>Text to speech for India’s 22 scheduled languages. Not on sale yet.</p>
+<p>Speech data: <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted for training, and one speaker’s voice copied for the clips. Built on <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, Apache 2.0. Font: Anek (SIL Open Font License).</p>
+<p><a href="/free-indian-voice-models">Free voice models for Indian languages</a><br><a href="/contact">Contact</a></p></div></footer>
 <script src="plans.js"></script>
 <script src="page.js"></script>
-<script type="module" src="journey.js"></script>
 </body>
 </html>

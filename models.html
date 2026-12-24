@@ -11,52 +11,39 @@
 <meta property="og:title" content="Voice models for Indian languages, and how to call them | Swaramala"><meta property="og:description" content="Meet Swaramala’s four voice models: Hindi, more Indian languages, voice cloning with permission, and all 22 scheduled languages. See a preview of the API.">
 <meta property="og:url" content="https://swaramala.pages.dev/models">
 <meta property="og:image" content="https://swaramala.pages.dev/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Mukta:wght@400;600;800&family=Noto+Sans+Meetei+Mayek&family=Noto+Sans+Ol+Chiki&display=swap">
-<link rel="stylesheet" href="site.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"><link rel="modulepreload" href="journey.js">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..600&family=Anek+Devanagari:wght@400..600&display=swap">
+<link rel="stylesheet" href="page.css">
 </head>
 <body>
-<canvas id="world" aria-hidden="true"></canvas>
-<nav aria-label="Main">
-  <a class="logo" href="/">Swaramala <span lang="hi">स्वरमाला</span></a>
-  <div><a href="/#listen">Listen</a><a href="/#languages">Languages</a><a href="/models" aria-current="page">Models</a><a href="/prices">Prices</a><a href="/questions">Questions</a><a href="/contact">Contact</a></div>
-</nav>
-<p id="place" aria-hidden="true"></p>
-
+<nav aria-label="Main"><a class="logo" href="/">Swaramala</a><div><a href="/#listen">Listen</a><a href="/#languages">Languages</a><a href="/models" aria-current=page>Models</a><a href="/prices">Prices</a><a href="/questions">Questions</a></div><a class="btn" href="/contact">Contact</a></nav>
 <main>
-<section id="models" class="long" data-place="tiger" data-name="Bengal tiger, the national animal" style="--shade:#c23a0b"><div class="copy">
-  <h1>Four models</h1>
-  <ul><li><strong>Mayur</strong> reads Hindi. <a href="/#listen">Hear it</a></li><li><strong>Bagh</strong> adds five more languages</li><li><strong>Gaj</strong> copies a voice, with permission</li><li><strong>Kamal</strong> brings all <a href="/#languages">22 languages</a> together</li></ul>
-  <h2>Bagh <span lang="hi">बाघ</span></h2>
-  <p class="lead">Bagh will build on Mayur’s Hindi and add Tamil, Telugu, Bengali, Marathi and Kannada.</p>
-  <p class="state">Next, once Hindi is clear</p>
-  <p>At launch you’ll be able to call our voices from your own app. This is a preview of the API, where “priya” stands for a voice you have added:</p>
+<section>
+  <h1>Models</h1>
+  <p class="lead">Four models, built one on top of the other.</p>
+  <ul class="rows">
+    <li><h3>Mayur <span lang="hi">मयूर</span></h3><p>Reads Hindi aloud. <a href="/#listen">Hear it</a></p><p class="quiet">In training</p></li>
+    <li><h3>Bagh <span lang="hi">बाघ</span></h3><p>Adds Marathi, Tamil, Telugu, Bengali and Kannada.</p><p class="quiet">Next, once Hindi is clear</p></li>
+    <li><h3>Gaj <span lang="hi">गज</span></h3><p>Hears someone for a few seconds, then says new words in their voice. The <a href="/#listen">clip on our home page</a> copies a speaker from one recording of about 6 seconds.</p><p class="quiet">In testing</p></li>
+    <li><h3>Kamal <span lang="hi">कमल</span></h3><p>All <a href="/#languages">22 scheduled languages</a> together.</p><p class="quiet">Planned</p></li>
+  </ul>
+</section>
+
+<section class="tint two">
+  <div><h2>Copying a voice</h2><p>Gaj will need three things from you:</p>
+  <ul class="dots"><li>A clear recording, 3 to 8 seconds long</li><li>The exact words spoken in it</li><li>The speaker’s permission</li></ul>
+  <p>A voice belongs to the person who speaks with it. You must have their permission before you upload it.</p></div>
+  <div><h2>Calling it from your app</h2><p>A preview of the API, where “priya” stands for a voice you have added:</p>
   <pre tabindex="0" id="code">curl $SWARAMALA_URL/v1/audio/speech \
   -H "Authorization: Bearer $API_KEY" \
   -d '{"text": "नमस्ते, आप कैसे हैं?",
        "voice": "priya",
        "language": "Hindi"}' -o namaste.wav</pre>
-  <button class="btn plain" id="copy">Copy code</button>
-</div></section>
-
-<section data-place="elephant" data-name="Elephants by a South Indian temple" style="--shade:#b5134f"><div class="copy">
-  <h2>Gaj <span lang="hi">गज</span></h2>
-  <p class="lead">Elephants are known for their memory. Gaj will listen to someone for a few seconds, then say new words in their voice.</p>
-  <p class="state">In testing. The <a href="/#listen">Hindi clip</a> on our home page copies a speaker from one recording of about 6 seconds</p>
-  <p>It will need three things from you:</p>
-  <ul><li>A clear recording, 3 to 8 seconds long</li><li>The exact words spoken in it</li><li>The speaker’s permission</li></ul>
-  <p>A voice belongs to the person who speaks with it. You must have their permission before you upload it.</p>
-</div></section>
+  <button class="btn plain" id="copy">Copy code</button></div>
+</section>
 </main>
-
-<footer><div>
-  <p>Speech data: <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted for training, and one speaker’s voice copied for the clips. Built on <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, Apache 2.0.</p>
-  <p>3D models, changed by us (resized, relit, surfaces adjusted, new skeletons and walks for the elephant and camel, a cloth added to the elephant, parts of the temple hidden), all <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: <a href="https://sketchfab.com/3d-models/running-tiger-fc2c7fd74dd04e39935803b884c77258">Running Tiger</a> by Amil (francescolima74), <a href="https://sketchfab.com/3d-models/walking-elephant-2705e7483341479e8015d996cd766611">walking elephant</a> by Erina eka syaharani, <a href="https://sketchfab.com/3d-models/camel-44ef2ea4b50a49e395e5e3ebbdc99f98">camel</a> by omarme37, <a href="https://sketchfab.com/3d-models/south-indian-temple-modular-kit-25f0176668004faa98ec351e04e58920">South Indian Temple - Modular Kit</a> by rSquare, <a href="https://sketchfab.com/3d-models/stylized-lotus-flower-12768caa111f446b8796e70f9cc53a23">Stylized Lotus Flower</a> by Kigha. We made the other scenes. 3D engine: three.js (MIT). Fonts: Tiro Devanagari, Mukta and Noto Sans (SIL Open Font License).</p>
-</div></footer>
-
+<footer><div><p><strong>Swaramala</strong> <span lang="hi">स्वरमाला</span><br>Text to speech for India’s 22 scheduled languages. Not on sale yet.</p>
+<p>Speech data: <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted for training, and one speaker’s voice copied for the clips. Built on <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, Apache 2.0. Font: Anek (SIL Open Font License).</p>
+<p><a href="/free-indian-voice-models">Free voice models for Indian languages</a><br><a href="/contact">Contact</a></p></div></footer>
 <script src="page.js"></script>
-<script type="module" src="journey.js"></script>
 </body>
 </html>

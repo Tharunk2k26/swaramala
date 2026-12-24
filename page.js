@@ -1,77 +1,49 @@
-// Everything that is not the 3D journey: playing clips (home), working out bills (prices), copying code (models).
+// Playing clips (home), working out bills (prices), copying code (models).
 {
 const $ = id => document.getElementById(id);
 const num = n => n.toLocaleString("en-IN"), rs = n => "₹" + num(n);
 
-let now = null; // the clip being played
-function stop() {
-  if (!now) return;
-  now.audio.pause(); now.button.textContent = now.label; now = null;
-}
-function play(clip, button, note) {
-  const same = now && now.button === button;
-  stop();
-  if (same) return;
-  const audio = new Audio(clip.src), mine = now = { audio, clip, button, label: button.dataset.label ||= button.textContent };
-  button.textContent = "Stop";
-  $("note").textContent = note;
-  audio.onended = () => now === mine && stop();
-  const failed = () => { if (now === mine) { stop(); button.textContent = "Try again"; } };
-  audio.onerror = failed;
-  audio.play().catch(failed);
-}
-self.voiceLevel = () => now ? now.clip.env[Math.floor(now.audio.currentTime * 25)] || 0 : 0; // journey.js moves the peacock's tail with this
-
 if ($("play")) {
-// One sentence, and you change who says it. Choosing a model changes the languages, and choosing a language changes the voices.
+// One sentence, and you change who says it: tap a bead for the language; choosing a model or a voice appears once there is more than one.
+const button = $("play"), beads = [...document.querySelectorAll("#mala button")], calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const WHEN = { next: "is next. Its recordings are gathered.", later: "is planned, after the first six languages." };
+let language = "Hindi", audio = null;
 const chosen = name => document.querySelector(`[name=${name}]:checked`)?.value;
-const model = () => CLIPS.models.find(m => m.name === chosen("model"));
-const clip = () => model().clips.find(c => c.language === chosen("language") && c.voice === chosen("voice"));
-function offer(name, items) { // keeps the earlier choice where it still exists
-  const box = $("pick-" + name), before = chosen(name), at = Math.max(0, items.findIndex(x => x.value === before));
-  box.hidden = items.length < 2; // nothing to choose
+const clips = () => CLIPS.models.flatMap(m => m.clips.map(c => ({ ...c, model: m.name }))).filter(c => c.language === language);
+const clip = () => clips().find(c => c.model === chosen("model") && c.voice === chosen("voice"));
+const clock = s => "0:" + String(Math.round(s)).padStart(2, "0");
+function stop() { audio?.pause(); audio = null; button.classList.remove("on"); button.setAttribute("aria-label", "Play"); }
+function start() {
+  const mine = audio = new Audio(clip().src), failed = () => { if (audio === mine) { stop(); $("note").textContent = "The clip didn’t load. Press play to try again."; } };
+  button.classList.add("on"); button.setAttribute("aria-label", "Stop"); $("note").textContent = "";
+  mine.onended = () => audio === mine && stop(); mine.onerror = failed; mine.play().catch(failed); requestAnimationFrame(follow);
+}
+function offer(name, values) { // keeps the earlier choice where it still exists
+  const box = $("pick-" + name), at = Math.max(0, values.indexOf(chosen(name)));
+  box.hidden = values.length < 2; // nothing to choose
   box.querySelectorAll("label").forEach(l => l.remove());
-  box.insertAdjacentHTML("beforeend", items.map((x, i) => `<label><input type="radio" name="${name}" value="${x.value}" ${i === at ? "checked" : ""}><span>${x.value}</span>${x.own ? `<span lang="${x.lang}">${x.own}</span>` : ""}</label>`).join(""));
+  box.insertAdjacentHTML("beforeend", values.map((v, i) => `<label><input type="radio" name="${name}" value="${v}" ${i === at ? "checked" : ""}><span>${v}</span></label>`).join(""));
 }
-const languages = () => offer("language", [...new Set(model().clips.map(c => c.language))].map(l => ({ value: l, ...CLIPS.languages[l] })));
-const voices = () => offer("voice", model().clips.filter(c => c.language === chosen("language")).map(c => ({ value: c.voice })));
+const models = () => offer("model", [...new Set(clips().map(c => c.model))]), voices = () => offer("voice", clips().filter(c => c.model === chosen("model")).map(c => c.voice));
 function show() {
-  const c = clip(), l = CLIPS.languages[c.language];
-  $("say").textContent = l.say; $("say").lang = l.lang; $("means").textContent = l.means || "";
-  $("plan").textContent = model().plan;
-  $("wave").innerHTML = "<i></i>".repeat(60);
-  [...$("wave").children].forEach((bar, i) => bar.style.height = 100 * c.env[Math.floor(i / 60 * c.env.length)] + "%");
+  const c = clip(), l = CLIPS.languages[language], bead = beads.find(b => b.value === language);
+  beads.forEach(b => b.setAttribute("aria-pressed", b === bead));
+  button.disabled = !c; $("at").parentNode.style.visibility = c ? "" : "hidden"; $("say").lang = bead.firstChild.lang; $("say").textContent = c ? l.say : bead.dataset.own;
+  $("name").textContent = c ? `${language} · ${bead.dataset.own}` : language; $("means").textContent = c ? l.means : `${language} ${WHEN[bead.dataset.when]}`; $("long").textContent = clock(c ? c.env.length / 25 : 0);
 }
-function change(refill) {
-  const playing = now?.button === $("play");
-  stop(); refill(); show();
-  if (playing) $("play").click(); // carry on in the new voice
-}
-$("pick-model").onchange = () => change(() => { languages(); voices(); });
-$("pick-language").onchange = () => change(voices);
+function change(refill) { const playing = audio; stop(); refill(); show(); if (playing && clip()) start(); } // carry on in the new voice
+$("pick-model").onchange = () => change(voices);
 $("pick-voice").onchange = () => change(() => {});
-$("play").onclick = e => { play(clip(), e.currentTarget, ""); follow(); };
-function follow() {
-  const mine = now, at = mine?.button === $("play") ? mine.audio.currentTime / mine.audio.duration || 0 : 0;
-  [...$("wave").children].forEach((bar, i) => bar.classList.toggle("on", i < at * 60));
-  if (at || mine?.button === $("play")) requestAnimationFrame(follow);
+$("mala").onclick = e => { const b = e.target.closest("button"); if (b) change(() => { language = b.value; models(); voices(); }); };
+button.onclick = () => audio ? stop() : start();
+beads.forEach(b => { if (CLIPS.languages[b.value]) b.dataset.when = "now"; });
+models(); voices(); show();
+function follow() { // the time, and the sound travelling out along the garland
+  const env = audio ? clip().env : [0], at = audio ? audio.currentTime * 25 : 0, from = beads.findIndex(b => b.value === language);
+  $("at").textContent = clock(at / 25); $("bar").style.transform = `scaleX(${Math.min(1, at / env.length)})`;
+  if (!calm) beads.forEach((b, i) => b.style.setProperty("--loud", audio ? (1 + .42 * (env[Math.floor(at - Math.abs(i - from) * .9)] || 0)).toFixed(3) : 1));
+  if (audio) requestAnimationFrame(follow);
 }
-// every language gets a colour; the ones you can hear lead to the player
-const COLOURS = ["#c23a0b", "#b5134f", "#5b2a86", "#0b5fa5", "#006b5e", "#0b7a3b", "#a3480a"];
-document.querySelectorAll(".langs div").forEach((tile, i) => {
-  const own = tile.querySelector("strong"), name = tile.lastChild.textContent.trim(), has = CLIPS.models.find(m => m.clips.some(c => c.language === name));
-  tile.style.setProperty("--c", COLOURS[(i * 3) % 7]);
-  const open = e => { if (!has) return; stop(); for (const [k, v] of [["model", has.name], ["language", name]]) { document.querySelector(`[name=${k}][value="${v}"]`).checked = true; k === "model" ? languages() : voices(); } show(); };
-  if (has) { tile.insertAdjacentHTML("beforeend", `<a href="#listen">Hear it</a>`); tile.lastChild.onclick = open; }
-  const chip = Object.assign(document.createElement("a"), { href: has ? "#listen" : "#languages", textContent: own.textContent, lang: own.lang, title: name, onclick: open });
-  chip.setAttribute("aria-label", name); chip.style.setProperty("--c", COLOURS[(i * 3) % 7]); $("chips").append(chip);
-});
-const HELLO = [["hi", "नमस्ते"], ["ta", "வணக்கம்"], ["te", "నమస్కారం"], ["bn", "নমস্কার"], ["kn", "ನಮಸ್ಕಾರ"], ["ml", "നമസ്കാരം"], ["gu", "નમસ્તે"], ["pa", "ਸਤ ਸ੍ਰੀ ਅਕਾਲ"], ["or", "ନମସ୍କାର"], ["ur", "آداب"]];
-let turn = 0;
-if (!matchMedia("(prefers-reduced-motion:reduce)").matches) setInterval(() => { const [l, w] = HELLO[++turn % HELLO.length]; $("greeting").lang = l; $("greeting").textContent = w; }, 1800);
-offer("model", CLIPS.models.map(m => ({ value: m.name, own: m.hi, lang: "hi" }))); languages(); voices(); show();
-const first = CLIPS.models[0].clips[0];
-$("hello").onclick = e => play(first, e.currentTarget, `“${CLIPS.languages[first.language].say}”`);
 }
 
 if ($("chars")) {

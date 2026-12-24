@@ -4,98 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swaramala: text to speech and voice cloning for Indian languages</title>
-<meta name="description" content="A new voice AI for all 22 scheduled Indian languages, in training now. Hear real clips, starting with Hindi, and see planned prices in rupees with a free plan.">
-<meta name="google-site-verification" content="eBKApn3dpqZ6sg9YH0r4Bg_FJLHqQsD6l1Zgv-vJtbM">
+<meta name="description" content="A new voice AI for all 22 scheduled Indian languages, in training now. Hear a real clip in Hindi, and see planned prices in rupees with a free plan.">
 <link rel="canonical" href="https://swaramala.pages.dev/">
 <link rel="icon" href="favicon.svg">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Swaramala">
-<meta property="og:title" content="Swaramala: text to speech and voice cloning for Indian languages"><meta property="og:description" content="A new voice AI for all 22 scheduled Indian languages, in training now. Hear real clips, starting with Hindi, and see planned prices in rupees with a free plan.">
+<meta property="og:title" content="Swaramala: text to speech and voice cloning for Indian languages"><meta property="og:description" content="A new voice AI for all 22 scheduled Indian languages, in training now. Hear a real clip in Hindi, and see planned prices in rupees with a free plan.">
 <meta property="og:url" content="https://swaramala.pages.dev/">
 <meta property="og:image" content="https://swaramala.pages.dev/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="eBKApn3dpqZ6sg9YH0r4Bg_FJLHqQsD6l1Zgv-vJtbM">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://swaramala.pages.dev/#org","name":"Swaramala","alternateName":"स्वरमाला","url":"https://swaramala.pages.dev/","logo":"https://swaramala.pages.dev/favicon.svg","description":"Swaramala is building text to speech and voice cloning for India’s 22 scheduled languages, starting with Hindi. It is in training and not on sale yet."},{"@type":"WebSite","name":"Swaramala","url":"https://swaramala.pages.dev/","inLanguage":"en","publisher":{"@id":"https://swaramala.pages.dev/#org"}}]}</script>
-<script>{const moved={"#models":"/models","#prices":"/prices","#questions":"/questions"}[location.hash];if(moved)location.replace(moved)}</script>
-<script>if(location.hostname.endsWith("github.io"))location.replace("https://swaramala.pages.dev/"+location.hash)</script>
-<meta name="claude:search" content="Website for Swaramala, a planned text-to-speech and voice cloning service for India's 22 scheduled languages, not on sale yet, told as an animated 3D journey. Scrolling travels from the Taj Mahal to a dancing peacock, a running Bengal tiger, elephants, Kerala backwaters, a desert camel caravan, the Himalayas and lamps on the Ganga. Visitors play Hindi clips, meet four models, and work out a bill in rupees with GST. Also: AI voice landing page.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Mukta:wght@400;600;800&family=Noto+Sans+Meetei+Mayek&family=Noto+Sans+Ol+Chiki&display=swap">
-<link rel="stylesheet" href="site.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"><link rel="modulepreload" href="journey.js">
+<script>{const moved={"#models":"/models","#prices":"/prices","#questions":"/questions"}[location.hash];if(moved)location.replace(moved)}if(location.hostname.endsWith("github.io"))location.replace("https://swaramala.pages.dev/"+location.hash)</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..600&family=Anek+Devanagari:wght@400..600&display=swap">
+<link rel="stylesheet" href="page.css">
 </head>
 <body>
-<canvas id="world" aria-hidden="true"></canvas>
-<nav aria-label="Main">
-  <a class="logo" href="/">Swaramala <span lang="hi">स्वरमाला</span></a>
-  <div><a href="/#listen">Listen</a><a href="/#languages">Languages</a><a href="/models">Models</a><a href="/prices">Prices</a><a href="/questions">Questions</a><a href="/contact">Contact</a></div>
-</nav>
-<p id="place" aria-hidden="true"></p>
-
+<nav aria-label="Main"><a class="logo" href="/">Swaramala</a><div><a href="/#listen">Listen</a><a href="/#languages">Languages</a><a href="/models">Models</a><a href="/prices">Prices</a><a href="/questions">Questions</a></div><a class="btn" href="/contact">Contact</a></nav>
 <main>
-<section id="top" data-place="taj" data-name="Taj Mahal, Agra" style="--shade:#ffb700"><div class="copy">
-  <p class="hello" id="greeting" lang="hi" aria-hidden="true">नमस्ते</p>
-  <h1>Voices for every Indian language</h1>
-  <p class="lead">We’re building one voice that reads your words aloud in all 22 scheduled languages of India, and copies a voice when its owner says yes. You can hear Hindi today. The others are on the way.</p>
-  <div class="chips" id="chips"></div>
-  <div class="acts"><button class="btn" id="hello">Hear it speak</button><a class="btn plain" href="/prices">See prices in ₹</a></div>
-  <p class="note" id="note" role="status"></p>
-</div></section>
-
-<section id="listen" class="long" data-place="peacock" data-name="Peacock in the monsoon, the national bird" style="--shade:#006b5e"><div class="copy">
-  <h2>Mayur <span lang="hi">मयूर</span></h2>
-  <p class="lead">Our first voice, named after the peacock. Press play and watch his tail move with the sound.</p>
-  <div class="says"><button class="btn" id="play">Play</button><div><p class="big" id="say"></p><p id="means"></p></div></div>
-  <div class="wave" id="wave" aria-hidden="true"></div>
-  <fieldset class="pick" id="pick-model"><legend>Model</legend></fieldset>
-  <fieldset class="pick" id="pick-language"><legend>Language</legend></fieldset>
-  <fieldset class="pick" id="pick-voice"><legend>Voice</legend></fieldset>
-  <p class="state" id="plan" role="status"></p>
-  <p>These are real, unedited clips from <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, the open model we’re building on, before any training from us. It’s copying a professional speaker from AI4Bharat’s Rasa recordings after hearing one short clip. We’re training it on more Hindi now.</p>
-</div></section>
-
-<section id="languages" class="long" data-place="kerala" data-name="Lotus and houseboat, Kerala backwaters" style="--shade:#fff7e8;--on:#3a0b1f;--state:#b5134f"><div class="copy">
-  <h2>Kamal <span lang="hi">कमल</span></h2>
-  <p class="lead">One lotus, many petals. Kamal is the model we’re building towards: every scheduled language of India, all 22 of them.</p>
-  <p class="state">Hindi first. Marathi, Kannada, Tamil, Bengali and Telugu are next</p>
-  <div class="langs">
-    <div><strong lang="hi" >हिन्दी</strong>Hindi</div>
-    <div><strong lang="ta" >தமிழ்</strong>Tamil</div>
-    <div><strong lang="te" >తెలుగు</strong>Telugu</div>
-    <div><strong lang="bn" >বাংলা</strong>Bengali</div>
-    <div><strong lang="mr" >मराठी</strong>Marathi</div>
-    <div><strong lang="kn" >ಕನ್ನಡ</strong>Kannada</div>
-    <div><strong lang="as" >অসমীয়া</strong>Assamese</div>
-    <div><strong lang="brx" >बड़ो</strong>Bodo</div>
-    <div><strong lang="doi" >डोगरी</strong>Dogri</div>
-    <div><strong lang="gu" >ગુજરાતી</strong>Gujarati</div>
-    <div><strong lang="ks" dir="rtl">کٲشُر</strong>Kashmiri</div>
-    <div><strong lang="kok" >कोंकणी</strong>Konkani</div>
-    <div><strong lang="mai" >मैथिली</strong>Maithili</div>
-    <div><strong lang="ml" >മലയാളം</strong>Malayalam</div>
-    <div><strong lang="mni" >ꯃꯤꯇꯩꯂꯣꯟ</strong>Manipuri</div>
-    <div><strong lang="ne" >नेपाली</strong>Nepali</div>
-    <div><strong lang="or" >ଓଡ଼ିଆ</strong>Odia</div>
-    <div><strong lang="pa" >ਪੰਜਾਬੀ</strong>Punjabi</div>
-    <div><strong lang="sa" >संस्कृतम्</strong>Sanskrit</div>
-    <div><strong lang="sat" >ᱥᱟᱱᱛᱟᱲᱤ</strong>Santali</div>
-    <div><strong lang="sd" dir="rtl">سنڌي</strong>Sindhi</div>
-    <div><strong lang="ur" dir="rtl">اردو</strong>Urdu</div>
+<section id="listen">
+  <div class="top"><h1>One voice for every Indian language</h1>
+  <p class="lead">Swaramala means a garland of notes. Ours has 22 beads, one for each scheduled language of India. Hindi speaks first. Tap a bead to see where the others are.</p></div>
+  <ol class="mala" id="mala">
+    <li style="--i:0"><button value="Sindhi" data-own="سنڌي" data-when="later" aria-label="Sindhi" title="Sindhi"><span lang="sd">س</span></button></li>
+    <li style="--i:1"><button value="Santali" data-own="ᱥᱟᱱᱛᱟᱲᱤ" data-when="later" aria-label="Santali" title="Santali"><span lang="sat">ᱥ</span></button></li>
+    <li style="--i:2"><button value="Nepali" data-own="नेपाली" data-when="later" aria-label="Nepali" title="Nepali"><span lang="ne">ने</span></button></li>
+    <li style="--i:3"><button value="Kashmiri" data-own="کٲشُر" data-when="later" aria-label="Kashmiri" title="Kashmiri"><span lang="ks">ک</span></button></li>
+    <li style="--i:4"><button value="Dogri" data-own="डोगरी" data-when="later" aria-label="Dogri" title="Dogri"><span lang="doi">डो</span></button></li>
+    <li style="--i:5"><button value="Punjabi" data-own="ਪੰਜਾਬੀ" data-when="later" aria-label="Punjabi" title="Punjabi"><span lang="pa">ਪੰ</span></button></li>
+    <li style="--i:6"><button value="Maithili" data-own="मैथिली" data-when="later" aria-label="Maithili" title="Maithili"><span lang="mai">मै</span></button></li>
+    <li style="--i:7"><button value="Bodo" data-own="बड़ो" data-when="later" aria-label="Bodo" title="Bodo"><span lang="brx">ब</span></button></li>
+    <li style="--i:8"><button value="Bengali" data-own="বাংলা" data-when="next" aria-label="Bengali" title="Bengali"><span lang="bn">বা</span></button></li>
+    <li style="--i:9"><button value="Marathi" data-own="मराठी" data-when="next" aria-label="Marathi" title="Marathi"><span lang="mr">म</span></button></li>
+    <li style="--i:10"><button value="Hindi" data-own="हिन्दी" data-when="now" aria-label="Hindi" title="Hindi"><span lang="hi">हि</span></button></li>
+    <li style="--i:11"><button value="Tamil" data-own="தமிழ்" data-when="next" aria-label="Tamil" title="Tamil"><span lang="ta">த</span></button></li>
+    <li style="--i:12"><button value="Telugu" data-own="తెలుగు" data-when="next" aria-label="Telugu" title="Telugu"><span lang="te">తె</span></button></li>
+    <li style="--i:13"><button value="Kannada" data-own="ಕನ್ನಡ" data-when="next" aria-label="Kannada" title="Kannada"><span lang="kn">ಕ</span></button></li>
+    <li style="--i:14"><button value="Gujarati" data-own="ગુજરાતી" data-when="later" aria-label="Gujarati" title="Gujarati"><span lang="gu">ગુ</span></button></li>
+    <li style="--i:15"><button value="Odia" data-own="ଓଡ଼ିଆ" data-when="later" aria-label="Odia" title="Odia"><span lang="or">ଓ</span></button></li>
+    <li style="--i:16"><button value="Malayalam" data-own="മലയാളം" data-when="later" aria-label="Malayalam" title="Malayalam"><span lang="ml">മ</span></button></li>
+    <li style="--i:17"><button value="Assamese" data-own="অসমীয়া" data-when="later" aria-label="Assamese" title="Assamese"><span lang="as">অ</span></button></li>
+    <li style="--i:18"><button value="Urdu" data-own="اردو" data-when="later" aria-label="Urdu" title="Urdu"><span lang="ur">ا</span></button></li>
+    <li style="--i:19"><button value="Konkani" data-own="कोंकणी" data-when="later" aria-label="Konkani" title="Konkani"><span lang="kok">कों</span></button></li>
+    <li style="--i:20"><button value="Sanskrit" data-own="संस्कृतम्" data-when="later" aria-label="Sanskrit" title="Sanskrit"><span lang="sa">सं</span></button></li>
+    <li style="--i:21"><button value="Manipuri" data-own="ꯃꯤꯇꯩꯂꯣꯟ" data-when="later" aria-label="Manipuri" title="Manipuri"><span lang="mni">ꯃ</span></button></li>
+  </ol>
+  <div class="player">
+    <button id="play" aria-label="Play"></button>
+    <div><p class="quiet" id="name"></p><p class="say" id="say"></p><p class="quiet" id="means"></p></div>
+    <p class="time" aria-hidden="true"><span id="at">0:00</span> / <span id="long"></span></p>
+    <i id="bar"></i>
   </div>
-</div></section>
+  <fieldset class="pick" id="pick-model"><legend>Model</legend></fieldset>
+  <fieldset class="pick" id="pick-voice"><legend>Voice</legend></fieldset>
+  <p class="quiet" id="note" role="status"></p>
+  <p class="small">An unedited clip from <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, the open model we’re building on, before any training from us. It copies a professional speaker from AI4Bharat’s Rasa recordings after hearing one short clip.</p>
+</section>
 
-<section id="close" data-place="ghats" data-name="Evening lamps on the Ganga, Varanasi" style="--shade:#3b1a6b"><div class="copy">
-  <h2>Twenty-two languages, one garland</h2>
-  <p class="lead">Swaramala <span lang="hi">स्वरमाला</span> joins <span lang="hi">स्वर</span>, a musical note or a vowel, with <span lang="hi">माला</span>, a garland.</p>
-  <div class="acts"><a class="btn" href="/contact">Contact us</a><a class="btn plain" href="#listen">Listen again</a></div>
-</div></section>
+<section id="languages">
+  <h2>Where each language stands</h2>
+  <ul class="rows">
+    <li><h3>Speaking now</h3><p>Hindi</p><p class="quiet">Being trained further</p></li>
+    <li><h3>Next</h3><p>Marathi, Tamil, Telugu, Bengali and Kannada</p><p class="quiet">Recordings gathered</p></li>
+    <li><h3>After that</h3><p>Assamese, Bodo, Dogri, Gujarati, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi and Urdu</p><p class="quiet">Planned</p></li>
+  </ul>
+</section>
+
+<section class="tint">
+  <h2>Four models</h2>
+  <ul class="rows">
+    <li><h3>Mayur <span lang="hi">मयूर</span></h3><p>Reads Hindi aloud.</p><p class="quiet">In training</p></li>
+    <li><h3>Bagh <span lang="hi">बाघ</span></h3><p>Adds Marathi, Tamil, Telugu, Bengali and Kannada.</p><p class="quiet">Next</p></li>
+    <li><h3>Gaj <span lang="hi">गज</span></h3><p>Hears someone for a few seconds, then says new words in their voice, with their permission.</p><p class="quiet">In testing</p></li>
+    <li><h3>Kamal <span lang="hi">कमल</span></h3><p>All 22 languages together.</p><p class="quiet">Planned</p></li>
+  </ul>
+  <p><a class="more" href="/models">See the models and the API</a></p>
+</section>
+
+<section class="end">
+  <h2>Free to start, priced in rupees</h2>
+  <p class="lead">Planned plans run from ₹0 to ₹9,999 a month before GST. You can’t buy one yet.</p>
+  <p class="acts"><a class="btn" href="/prices">See prices</a><a class="btn plain" href="/contact">Tell us your language</a></p>
+</section>
 </main>
-
-<footer><div>
-  <p>Speech data: <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted for training, and one speaker’s voice copied for the clips. Built on <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, Apache 2.0.</p>
-  <p>3D models, changed by us (resized, relit, surfaces adjusted, new skeletons and walks for the elephant and camel, a cloth added to the elephant, parts of the temple hidden), all <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: <a href="https://sketchfab.com/3d-models/running-tiger-fc2c7fd74dd04e39935803b884c77258">Running Tiger</a> by Amil (francescolima74), <a href="https://sketchfab.com/3d-models/walking-elephant-2705e7483341479e8015d996cd766611">walking elephant</a> by Erina eka syaharani, <a href="https://sketchfab.com/3d-models/camel-44ef2ea4b50a49e395e5e3ebbdc99f98">camel</a> by omarme37, <a href="https://sketchfab.com/3d-models/south-indian-temple-modular-kit-25f0176668004faa98ec351e04e58920">South Indian Temple - Modular Kit</a> by rSquare, <a href="https://sketchfab.com/3d-models/stylized-lotus-flower-12768caa111f446b8796e70f9cc53a23">Stylized Lotus Flower</a> by Kigha. We made the other scenes. 3D engine: three.js (MIT). Fonts: Tiro Devanagari, Mukta and Noto Sans (SIL Open Font License).</p>
-</div></footer>
-
+<footer><div><p><strong>Swaramala</strong> <span lang="hi">स्वरमाला</span><br>Text to speech for India’s 22 scheduled languages. Not on sale yet.</p>
+<p>Speech data: <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted for training, and one speaker’s voice copied for the clips. Built on <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base">Qwen3-TTS</a>, Apache 2.0. Font: Anek (SIL Open Font License).</p>
+<p><a href="/free-indian-voice-models">Free voice models for Indian languages</a><br><a href="/contact">Contact</a></p></div></footer>
 <script src="clips.js"></script>
 <script src="page.js"></script>
-<script type="module" src="journey.js"></script>
 </body>
 </html>
