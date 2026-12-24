@@ -1,7 +1,8 @@
 /* Contact, thank-you and guide pages. The home page keeps its own styles. */
 :root{color-scheme:dark;--gold:#ffcf5c}
+html{background:#2a1712}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#2a1712 linear-gradient(#3b2233,#2a1712 520px);color:#fff;font:18px/1.65 Mukta,"Noto Sans Devanagari",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:#2a1712 linear-gradient(#3b2233,#2a1712 520px) no-repeat;color:#fff;font:18px/1.65 Mukta,"Noto Sans Devanagari",system-ui,sans-serif}
 nav,main,footer{max-width:1080px;margin:auto;padding:18px max(4vw,20px)}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 28px}
 nav a{font-weight:600;text-decoration:none;padding:10px 0}nav a:hover,nav [aria-current]{color:var(--gold)}
