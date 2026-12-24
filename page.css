@@ -26,31 +26,34 @@ section{padding:100px max(24px,calc(50vw - 590px));display:grid;gap:22px}
 #listen{padding-block:34px 60px;gap:18px}#listen .small{max-width:70ch;text-align:center}#listen .pick{justify-content:center}
 
 /* The garland: a necklace of glass beads around the headline, one for each language, with Hindi as its pendant.
-   garland.py writes each bead's place (--x --y, on phones --a --b), hue (--h) and distance from the pendant (--d).
-   It sways and breathes by itself; while a clip plays, page.js sends the voice along it bead by bead (--v, 0 to 1). */
+   garland.py writes each bead's place (--x --y, on phones --a --b), hue (--h), distance from the pendant (--d), the way
+   out from the curve (--nx --ny) and the thread to the next bead (--len --ang --mid).
+   A slow wave runs along it, never a swing; while a clip plays, page.js sends the voice along it bead by bead (--v, 0 to 1),
+   and each bead it reaches glows, swells and leans outwards. */
 #listen{justify-items:center;background:radial-gradient(60% 50% at 50% 46%,oklch(.955 .022 285/.8),#fff0),#fff}
 .neck{position:relative;container-type:inline-size;width:min(100%,1240px)}
 .top{position:absolute;inset:0 0 auto;margin:auto;width:58%;padding-top:2.6cqw;display:grid;gap:1.4cqw;justify-items:center;text-align:center}
 #listen h1{font-size:clamp(30px,5.3cqw,66px)}.top .lead{font-size:clamp(16px,1.6cqw,20px);max-width:38ch}
 .mala{list-style:none;margin:0;padding:0;position:relative;aspect-ratio:1240/470}
-@keyframes arrive{from{opacity:0;translate:-50% calc(-50% - 28px)}}
-@keyframes breathe{50%{scale:1.03}}
+@keyframes arrive{from{opacity:0}}
+@keyframes flow{from{translate:calc(-50% - var(--ox)) calc(-50% - var(--oy))}to{translate:calc(-50% + var(--ox)) calc(-50% + var(--oy))}}
 @keyframes draw{from{stroke-dashoffset:1}}
-@keyframes fade{from{opacity:0}}
-.mala li{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;animation:arrive .8s cubic-bezier(.2,.8,.2,1) calc(var(--d)*45ms) backwards,breathe 5s ease-in-out calc(var(--d)*.3s) infinite}
+.mala li{--ox:calc(var(--nx)*.34cqw);--oy:calc(var(--ny)*.34cqw);position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;animation:arrive .9s ease-out calc(var(--d)*50ms) backwards,flow 3.4s ease-in-out calc(var(--i)*-.34s) infinite alternate}
+.mala li::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:var(--len);height:.9cqw;translate:0 -50%;rotate:var(--ang);transform-origin:0 50%;pointer-events:none;
+ background:radial-gradient(circle closest-side at var(--mid) 50%,#e6cf96 62%,#a5864a 70% 86%,#0000 92%),linear-gradient(#b79a5b,#b79a5b) 0 50%/100% 1.3px no-repeat}
 .mala li:has(button:hover,button:focus-visible){z-index:1}
 .mala li::before{content:"";position:absolute;inset:-32%;border-radius:50%;background:radial-gradient(closest-side,oklch(.8 .15 var(--h)/.8),#fff0);opacity:var(--v,0);scale:calc(.6 + .7*var(--v,0));will-change:opacity,scale;pointer-events:none}
-.mala .string{inset:0;translate:none;animation:none}.mala .string::before{content:none}
+.mala .string{inset:0;translate:none;animation:none}.mala .string::before,.mala .string::after,.mala li:last-child::after{content:none}
 .thread{display:block;width:100%;fill:none;overflow:visible}.thread.small{display:none}
-.thread path{stroke:#b79a5b;stroke-width:1.3;stroke-dasharray:1;animation:draw 1.2s ease-out backwards}.thread circle{fill:#e6cf96;stroke:#a5864a;stroke-width:1;animation:fade .6s .9s backwards}
-.mala button{--s:4.5cqw;--c1:oklch(.985 .012 var(--h));--c2:oklch(.93 .04 var(--h));--c3:oklch(.83 .075 var(--h));--low:#ffffffb3;position:relative;width:var(--s);height:var(--s);padding:0;border:0;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--s)*.4);line-height:1;color:oklch(.36 .09 var(--h));scale:calc(1 + .1*var(--v,0));will-change:scale;
+.thread path{stroke:#b79a5b;stroke-width:1.3;stroke-dasharray:1;animation:draw 1.2s ease-out backwards}.thread circle{fill:#e6cf96;stroke:#a5864a;stroke-width:1}
+.mala button{--s:4.5cqw;--c1:oklch(.985 .012 var(--h));--c2:oklch(.93 .04 var(--h));--c3:oklch(.83 .075 var(--h));--low:#ffffffb3;position:relative;width:var(--s);height:var(--s);padding:0;border:0;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--s)*.4);line-height:1;color:oklch(.36 .09 var(--h));scale:calc(1 + .1*var(--v,0) + var(--lift,0));translate:calc(var(--nx)*var(--v,0)*.55cqw) calc(var(--ny)*var(--v,0)*.55cqw);will-change:scale,translate;
  background:radial-gradient(13% 8% at 34% 16%,#fff 60%,#fff0),radial-gradient(36% 20% at 38% 20%,#fff9,#fff0),radial-gradient(60% 30% at 60% 86%,var(--low),#fff0),radial-gradient(circle farthest-side at 50% 36%,var(--c1) 12%,var(--c2) 62%,var(--c3));
- box-shadow:inset 0 0 0 1px oklch(.7 .1 var(--h)/.4),inset 0 -.5cqw .9cqw oklch(.72 .1 var(--h)/.35),0 1px 2px oklch(.5 .08 var(--h)/.35),0 .9cqw 1.5cqw -.5cqw oklch(.62 .13 var(--h)/.55);transition:translate .25s}
+ box-shadow:inset 0 0 0 1px oklch(.7 .1 var(--h)/.4),inset 0 -.5cqw .9cqw oklch(.72 .1 var(--h)/.35),0 1px 2px oklch(.5 .08 var(--h)/.35),0 .9cqw 1.5cqw -.5cqw oklch(.62 .13 var(--h)/.55)}
 .mala button::before{content:"";position:absolute;inset:-.32cqw}
 .mala [data-when=next]{--c1:oklch(.93 .045 var(--h));--c2:oklch(.84 .095 var(--h));--c3:oklch(.7 .14 var(--h));color:oklch(.32 .13 var(--h))}
 .mala [data-when=now]{--c1:oklch(.56 .2 var(--h));--c2:oklch(.4 .19 var(--h));--c3:oklch(.3 .15 var(--h));--low:oklch(.8 .13 var(--h)/.85);color:#fff;text-shadow:0 1px 2px #0005}
 .mala [value=Hindi]{--s:7cqw}.mala [lang=ks]{font-size:.7em}
-.mala button:hover{translate:0 -4px}
+.mala button:hover{--lift:.06}
 .mala [aria-pressed=true]{outline:2px solid oklch(.5 .17 var(--h));outline-offset:4px}
 .mala button:is(:hover,:focus-visible)::after{content:attr(value);position:absolute;top:calc(100% + 8px);left:50%;translate:-50%;padding:5px 10px;border-radius:9px;background:var(--ink);color:#fff;font:500 14px/1.3 "Anek Latin",sans-serif;white-space:nowrap;text-shadow:none;pointer-events:none}
 .player{position:relative;overflow:hidden;width:min(100%,860px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;background:linear-gradient(135deg,#ffffffd9,#ffffff73);border-radius:26px;padding:26px 32px;box-shadow:inset 0 0 0 1px #fff,inset 0 1px 0 #fff,0 0 0 1px oklch(.6 .08 285/.14),0 24px 50px -24px oklch(.45 .13 285/.35)}
@@ -109,7 +112,7 @@ footer>div{display:grid;grid-template-columns:2fr 1fr;gap:24px 60px}footer stron
  #links a{font-size:20px;padding:13px 0;border-bottom:1px solid var(--line)}#links [href="/contact"]{margin-top:16px;padding:13px;border:0;text-align:center;font-size:18px}
  /* three strands under the headline, with Hindi hanging in the middle */
  #listen{padding-top:34px;gap:22px}.top{position:static;width:auto;gap:14px;padding:0 0 24px}#listen h1{font-size:clamp(35px,10.6cqw,56px)}.top .lead{font-size:18px;max-width:30ch}
- .mala li::before{content:none}
+ .mala li::before,.mala li::after{content:none}.mala li{--ox:0cqw;--oy:.45cqw}.mala button{translate:none}
  @supports not selector(:popover-open){.menu{display:none}#links{display:flex;flex-wrap:wrap;gap:4px 18px}nav{height:auto;flex-wrap:wrap;padding-block:8px}}
  .mala{aspect-ratio:350/292;max-width:440px;margin:auto}.mala li{left:var(--a);top:var(--b)}.thread{display:none}.thread.small{display:block}
  .mala button{--s:min(44px,12.6cqw);font-size:19px}.mala [value=Hindi]{--s:min(72px,20cqw);font-size:31px}
