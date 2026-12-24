@@ -45,10 +45,10 @@ const rock = (map, tile, o) => { map.repeat.set(1, 1); const m = std({ map, bump
 let puffTex;
 const puff = () => puffTex ||= paint(256, 256, (g, w) => { for (let i = 0; i < 46; i++) { const a = rnd(TAU), d = rnd(62), r = rnd(26, 62), x = w / 2 + cos(a) * d, y = w / 2 + sin(a) * d * .55, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(255,255,255,.13)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, w, w); } });
 const ripples = (() => { // a tileable map of small waves
-  const n = 256, d = new Uint8Array(n * n * 4), waves = [...Array(26)].map(() => [floor(rnd(-9, 10)), floor(rnd(-9, 10)), rnd(TAU), rnd(.3, 1)]);
+  const n = 256, d = new Uint8Array(n * n * 4), waves = [...Array(26)].map(() => [floor(rnd(-9, 10)), floor(rnd(-9, 10)), rnd(TAU), rnd(.3, 1)]).map(([i, j, p, s]) => [i, j, Float32Array.from({ length: n }, (_, k) => cos(k / n * TAU + p) * s)]);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     let a = 0, b = 0;
-    for (const [i, j, p, s] of waves) { const c = cos((x * i + y * j) / n * TAU + p) * s; a += c * i; b += c * j; }
+    for (const [i, j, wave] of waves) { const c = wave[(x * i + y * j) & 255]; a += c * i; b += c * j; }
     const k = (y * n + x) * 4; d[k] = 128 + a * 1.5; d[k + 1] = 128 + b * 1.5; d[k + 2] = 255; d[k + 3] = 255;
   }
   const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t;
@@ -138,6 +138,7 @@ function loft(pts, n = 60, m = 20) {
 const clock = { value: 0 }; // seconds, shared by every shader below
 // thousands of blades of grass that bend in the wind; `run` moves them past a walking animal
 function grass(n, w, d, h, colors, run = { value: 0 }, clear = () => false) {
+  colors = colors.map(c => new T.Color(c)); // once, not for every blade
   const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute([-.018, 0, 0, .018, 0, 0, -.013, .5, .04, .013, .5, .04, 0, 1, .16], 3)); g.setAttribute("normal", new T.Float32BufferAttribute(Array(5).fill([0, 1, .3]).flat(), 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
   const m = std({ side: T.DoubleSide, roughness: 1 }), mesh = new T.InstancedMesh(g, m, n), o = new T.Object3D(), c = new T.Color();
   m.onBeforeCompile = s => { s.uniforms.clock = clock; s.uniforms.run = run; s.vertexShader = "uniform float clock, run;\n" + s.vertexShader.replace("#include <project_vertex>", `vec4 mvPosition = instanceMatrix * vec4(transformed, 1.); float hw = ${(w / 2).toFixed(1)};
@@ -145,7 +146,7 @@ function grass(n, w, d, h, colors, run = { value: 0 }, clear = () => false) {
     float bend = position.y * position.y * ${h.toFixed(2)}; mvPosition.x += bend * (.22 * sin(clock * 1.7 + mvPosition.x * .35 + mvPosition.z * .5) + .08 * sin(clock * 4.3 + mvPosition.z * 3.)); mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`)
     .replace("#include <color_vertex>", "#include <color_vertex>\n vColor *= .5 + .7 * position.y;"); s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;"); };
   m.customProgramCacheKey = () => `grass ${w} ${h}`; // the size is written into the shader
-  for (let i = 0; i < n; i++) { do { o.position.set(rnd(-w / 2, w / 2), 0, rnd(-d / 2, d / 2)); } while (clear(o.position)); const k = h * rnd(.5, 1.25); o.scale.set(rnd(.7, 1.6) * h ** .5, k, k); o.rotation.y = rnd(TAU); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, c.set(colors[floor(rnd(colors.length))])); }
+  for (let i = 0; i < n; i++) { do { o.position.set(rnd(-w / 2, w / 2), 0, rnd(-d / 2, d / 2)); } while (clear(o.position)); const k = h * rnd(.5, 1.25); o.scale.set(rnd(.7, 1.6) * h ** .5, k, k); o.rotation.y = rnd(TAU); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, colors[floor(rnd(colors.length))]); }
   mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
 }
 // leaves on clusters [x, y, z, radius, how many]: each card is a sprig cut out of a painted picture, round a dark heart
@@ -156,13 +157,14 @@ const sprig = narrow => sprigs[narrow] ||= (() => { const t = paint(256, 256, (g
   for (let i = 0; i < 13; i++) { const y = h - 14 - i * 15.5, q = i % 2 ? 1 : -1; leaf(w / 2 + 4, y, q * rnd(.75, 1.25), rnd(78, 104) * (1 - i * .02), narrow ? .13 : .24); } leaf(w / 2, 74, 0, 72, narrow ? .13 : .24);
 }); t.wrapS = t.wrapT = T.ClampToEdgeWrapping; return t; })();
 function leaves(clusters, size, colors, { narrow = false, heart = "#1d3016", flat = .78 } = {}) {
+  colors = colors.map(c => new T.Color(c));
   const g = new T.PlaneGeometry(1.9, 1.9, 1, 2).translate(0, .8, 0), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, -.16 * q.getY(i) ** 2); g.computeVertexNormals();
   const soft = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;"); }; m.customProgramCacheKey = () => "leaf"; return m; }; // both faces of a leaf are lit from the outside of the tree
   const n = clusters.reduce((s, c) => s + c[4], 0), mesh = new T.InstancedMesh(g, soft(std({ side: T.DoubleSide, roughness: .75, map: sprig(narrow), alphaTest: .42 })), n), o = new T.Object3D(), c = new T.Color(), out = new T.Group(); let i = 0;
   const blob = new T.IcosahedronGeometry(1, 2), b = blob.attributes.position; for (let j = 0; j < b.count; j++) { const v = V(0, 0, 0).fromBufferAttribute(b, j), k = .8 + .3 * noise(v.x * 2 + 9, v.y * 2 + v.z * 3 + 9); b.setXYZ(j, v.x * k, v.y * k, v.z * k); } blob.computeVertexNormals();
   const hearts = new T.InstancedMesh(blob, std({ color: heart, roughness: 1 }), clusters.length);
   clusters.forEach(([x, y, z, r, k], a) => { o.position.set(x, y, z); o.rotation.set(0, a, 0); o.scale.set(r * .8, r * .8 * flat, r * .8); o.updateMatrix(); hearts.setMatrixAt(a, o.matrix);
-    for (let j = 0; j < k; j++) { const v = V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(), d = r * (.72 + .3 * noise(v.x * 2.2 + a * 3, v.y * 2.2 + v.z * 2.2 + 5)) * rnd(.86, 1.04); o.position.set(x + v.x * d, y + v.y * d * flat, z + v.z * d); o.lookAt(o.position.x + v.x * 9 + rnd(-4, 4), o.position.y + v.y * 9 + rnd(-1, 6), o.position.z + v.z * 9 + rnd(-4, 4)); o.rotateZ(rnd(TAU)); o.scale.setScalar(size * rnd(.7, 1.35)); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i++, c.set(colors[floor(rnd(colors.length))]).multiplyScalar(1.15 * (.45 + .75 * (v.y * .5 + .5)))); } });
+    for (let j = 0; j < k; j++) { const v = V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(), d = r * (.72 + .3 * noise(v.x * 2.2 + a * 3, v.y * 2.2 + v.z * 2.2 + 5)) * rnd(.86, 1.04); o.position.set(x + v.x * d, y + v.y * d * flat, z + v.z * d); o.lookAt(o.position.x + v.x * 9 + rnd(-4, 4), o.position.y + v.y * 9 + rnd(-1, 6), o.position.z + v.z * 9 + rnd(-4, 4)); o.rotateZ(rnd(TAU)); o.scale.setScalar(size * rnd(.7, 1.35)); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i++, c.copy(colors[floor(rnd(colors.length))]).multiplyScalar(1.15 * (.45 + .75 * (v.y * .5 + .5)))); } });
   for (const m of [mesh, hearts]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; out.add(m); } return out;
 }
 // a trunk that forks, ending at each cluster of leaves
@@ -192,7 +194,7 @@ function falling(s, n, area, color, size, speed) {
 const files = {};
 function model(name) {
   return files[name] ||= (async () => {
-    const { glb } = await (await fetch(`models/${name}.json`)).json(), data = Uint8Array.from(atob(glb), c => c.charCodeAt(0)).buffer, keep = self.createImageBitmap; // a .glb in base64: some hosts won't serve .glb
+    const { glb } = await (await fetch(`models/${name}.json`)).json(), data = await (await fetch("data:application/octet-stream;base64," + glb)).arrayBuffer(), keep = self.createImageBitmap; // a .glb in base64: some hosts won't serve .glb
     self.createImageBitmap = undefined; // makes the loader use <img>, which strict page policies allow
     const parsing = new GLTFLoader().parseAsync(data, ""); self.createImageBitmap = keep;
     const g = await parsing; stale = 9;
@@ -303,7 +305,7 @@ const PLACES = {
     s.add(leaves(rows, .5, ["#4a7a3a", "#5d8f45", "#3d6a33", "#74a04c"], { narrow: true, heart: "#22391a", flat: 1.15 }));
     s.add(leaves([...Array(46)].map((_, i) => [(i % 2 ? 1 : -1) * rnd(48, 170), rnd(3, 7), rnd(-90, 170), rnd(6, 10), 480]), 1.35, ["#567d36", "#6f9340", "#446a32", "#8aa14b"]));
     const fog = mist(s, 16, () => V(rnd(-170, 170), rnd(0, 8), rnd(40, 130)), 34, "#ffe3c4", .3), flock = birds(s, 26, V(20, 62, 20), 60, 1.1, "#4a3540");
-    return { s, near: 2, shift: .17, cam: p => [V(mix(0, 5, p), mix(4.2, 15, p), mix(232, 128, ease(p))), V(0, mix(27, 30, p), 0)], fov: 32, tick(t) { pool.onTick(t); fog(t); flock(t); } };
+    return { s, near: 2, cam: p => [V(mix(0, 5, p), mix(4.2, 15, p), mix(232, 128, ease(p))), V(0, mix(27, 30, p), 0)], fov: 32, tick(t) { pool.onTick(t); fog(t); flock(t); } };
   },
 
   peacock() {
@@ -339,7 +341,7 @@ const PLACES = {
     });
     const o = new T.Object3D(); let open = .75;
     const rain = (() => { const n = 420, p = new Float32Array(n * 6), g = new T.BufferGeometry(), a = [...Array(n)].map(() => [rnd(-9, 9), rnd(8), rnd(-6, 4), rnd(.8, 1.3)]); g.setAttribute("position", new T.BufferAttribute(p, 3)); const l = new T.LineSegments(g, new T.LineBasicMaterial({ color: "#eefaff", transparent: true, opacity: .34 })); l.frustumCulled = false; s.add(l); return t => { a.forEach(([x, y, z, k], i) => { const h = ((y - t * 8 * k) % 8 + 8) % 8; p.set([x, h, z, x + .02, h + .24, z], i * 6); }); g.attributes.position.needsUpdate = true; }; })();
-    return { s, shift: .2, fov: 30, cam: p => [V(mix(-1.5, 1.6, p), mix(1.15, 1.7, p), mix(7.6, 6.6, p)), V(0, 1.22, -.2)], tick(t, dt, p, loud) {
+    return { s, fov: 30, cam: p => [V(mix(-1.5, 1.6, p), mix(1.15, 1.7, p), mix(7.6, 6.6, p)), V(0, 1.22, -.2)], tick(t, dt, p, loud) {
       open += (mix(.78, 1, loud * 1.6 > 1 ? 1 : loud * 1.6) - open) * min(1, dt * 5); rain(t); bird.rotation.y = sin(t * .35) * .2; bird.position.y = abs(sin(t * 1.4)) * .012;
       for (const { m, n, k } of layers) { for (let i = 0; i < n; i++) { const u = (i / (n - 1) - .5) * 2; o.rotation.set(sin(t * 1.3 + i * .4) * .025, u * .32, -u * open * (1.95 - k * .05) + sin(t * (22 + loud * 14) + i * 1.9) * (.004 + loud * .022)); o.position.set(0, 0, abs(u) * -.03 + (i % 2) * .008); o.scale.setScalar(1 - abs(u) ** 3 * .12 + (i % 2) * .03); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; }
     } };
@@ -349,15 +351,15 @@ const PLACES = {
     const sun = V(-.75, .2, -.5), s = world({ top: "#6b5a4a", mid: "#e08a3c", low: "#ffc772", sun, from: V(-.55, .5, .65), glow: "#ffb040", light: "#ffc987", power: 3.6, ambient: .7, clouds: .4, haze: [10, 62], reach: 9 });
     const run = { value: 0 }, soil = grain("#a07a3c", .2, 40, 40); add(s, new T.PlaneGeometry(160, 160).rotateX(-PI / 2), std({ map: soil }));
     const straw = ["#d9a441", "#c98f34", "#b0822c", "#e7bd63", "#9c8834"], far = grass(26000, 50, 15, .6, straw, run), near = grass(15000, 50, 7, .2, straw, run); far.position.z = -8.1; near.position.z = 2.6; s.add(far, near);
-    const strips = [0, 1, 2].map(() => {
+    const strip = () => {
       const g = new T.Group(), bark = grain("#6a4c34", .3, 2, 5, (g, w, h) => { for (let i = 0; i < 240; i++) { g.fillStyle = `rgba(25,12,5,${rnd(.1, .4)})`; g.fillRect(rnd(w), rnd(h), rnd(1, 3), rnd(14, 60)); } }), wood = std({ map: bark, bumpMap: bark, bumpScale: 3, roughness: 1 }), red = rock(grain("#a5583a", .16, 1, 1, blocks), 2.4), spots = [], parts = new T.Group();
       for (let i = 0; i < 15; i++) { const x = rnd(-30, 30), z = rnd(-24, -7), h = rnd(5, 9); const tips = []; for (let k = 0; k < 5; k++) { const c = [x + rnd(-1.9, 1.9), h + rnd(-1.8, .9), z + rnd(-1.5, 1.5), rnd(.8, 1.5), 95]; spots.push(c); tips.push(c); } trunk(parts, wood, x, z, h, .2, tips); }
       const ruin = new T.Group(); ruin.position.set(8, 0, -13); parts.add(ruin); add(ruin, box(5, .7, 5), red); chhatri(ruin, 1.9, 3, red, red, red, 0, .7, 0);
-      g.add(bake(parts), leaves(spots, .5, ["#8d8a34", "#b39437", "#6f7d33", "#c98a34"], { heart: "#3a3315" })); s.add(g); return g;
-    });
+      g.add(bake(parts), leaves(spots, .5, ["#8d8a34", "#b39437", "#6f7d33", "#c98a34"], { heart: "#3a3315" })); return g;
+    }, strips = [strip()]; strips.push(strips[0].clone(), strips[0].clone()); s.add(...strips);
     s.userData.sun.shadow.normalBias = .06; let cat; actor("tiger", 1.05, .62).then(a => { cat = a; a.traverse(m => { if (m.isMesh) { m.material.side = T.FrontSide; m.receiveShadow = false; m.material.color.setScalar(1.2); /* its file has inner surfaces that would show through the legs */ m.material.bumpMap = m.material.map; m.material.bumpScale = 1.2; } }); a.rotation.y = PI / 2; s.add(a); });
     const dust = mist(s, 9, () => V(rnd(-14, 14), rnd(.2, 1), rnd(-6, -1)), 3.4, "#ffd58a", .22), flock = birds(s, 9, V(0, 10, -26), 16, .3, "#3a2a1c");
-    return { s, shift: -.18, fov: 28, cam: p => { const a = mix(.42, -.5, ease(p)), r = mix(6.6, 5.6, p); return [V(sin(a) * r, mix(.75, 1.15, p), cos(a) * r), V(.05, .6, 0)]; }, tick(t, dt) { run.value += dt * 4.4; soil.offset.x = run.value / 160 * 40; strips.forEach((g, i) => { g.position.x = (((i * 60 - run.value) % 180) + 270) % 180 - 90; }); cat?.tick(dt); dust(t); flock(t); } };
+    return { s, fov: 28, cam: p => { const a = mix(.42, -.5, ease(p)), r = mix(6.6, 5.6, p); return [V(sin(a) * r, mix(.75, 1.15, p), cos(a) * r), V(.05, .6, 0)]; }, tick(t, dt) { run.value += dt * 4.4; soil.offset.x = run.value / 160 * 40; strips.forEach((g, i) => { g.position.x = (((i * 60 - run.value) % 180) + 270) % 180 - 90; }); cat?.tick(dt); dust(t); flock(t); } };
   },
 
   elephant() {
@@ -373,7 +375,7 @@ const PLACES = {
       herd.push([a, x, h, walker(o, GAITS.elephant, i)]);
     }));
     const petals = falling(s, 170, V(15, 9, 9), ["#ff9a1f", "#ffb81c", "#e8541a", "#c4125b"], .13, .7), flock = birds(s, 18, V(0, 24, -40), 34, .7, "#3a2436"), dust = mist(s, 9, () => V(rnd(-22, 22), .7, rnd(-7, 4)), 5, "#ffcf9c", .25);
-    return { s, shift: .17, fov: 30, cam: p => { const a = mix(.5, -.42, ease(p)); return [V(sin(a) * 18, mix(1.7, 3.6, p), cos(a) * 18), V(0, 2.4, -1)]; }, tick(t, dt) { herd.forEach(([a, x, h, walk]) => { const d = t * pace + x; a.position.x = ((d % loop) + loop) % loop - loop / 2; walk(d / h, t); }); petals(t); flock(t); dust(t); } };
+    return { s, fov: 30, cam: p => { const a = mix(.5, -.42, ease(p)); return [V(sin(a) * 18, mix(1.7, 3.6, p), cos(a) * 18), V(0, 2.4, -1)]; }, tick(t, dt) { herd.forEach(([a, x, h, walk]) => { const d = t * pace + x; a.position.x = ((d % loop) + loop) % loop - loop / 2; walk(d / h, t); }); petals(t); flock(t); dust(t); } };
   },
 
   kerala() {
@@ -404,7 +406,7 @@ const PLACES = {
     const pad = new T.CircleGeometry(1, 28, .22, TAU - .44).rotateX(-PI / 2), pads = new T.InstancedMesh(pad, std({ color: "#fff", roughness: .4, side: T.DoubleSide }), 150), at = [...Array(150)].map(() => { const x = rnd(-13, 13); return [x, rnd(7, 21), rnd(.35, .95), rnd(TAU)]; }), o = new T.Object3D(); at.forEach((_, i) => pads.setColorAt(i, col.set(["#4a8a45", "#3a7440", "#6b9a4a"][i % 3]))); pads.receiveShadow = true; pads.frustumCulled = false; s.add(pads);
     const lotus = []; model("lotus").then(g => { for (let i = 0; i < 19; i++) { const k = rnd(.95, 1.4), f = stand(g.scene.clone(true), k); f.position.set(at[i][0], -k * .02, at[i][1]); f.rotation.y = rnd(TAU); s.add(f); lotus.push(f); } });
     const fog = mist(s, 12, () => V(rnd(-34, 34), rnd(.6, 3), rnd(-70, -14)), 13, "#fff2cc", .3), flock = birds(s, 12, V(0, 16, -40), 30, .5, "#5a6a5a");
-    return { s, shift: -.16, fov: 34, cam: p => [V(mix(-3, 3.5, p), mix(2.1, 4.4, p), mix(27, 23, p)), V(0, 2.8, -8)], tick(t, dt, p) {
+    return { s, fov: 34, cam: p => [V(mix(-3, 3.5, p), mix(2.1, 4.4, p), mix(27, 23, p)), V(0, 2.8, -8)], tick(t, dt, p) {
       water.onTick(t); fog(t); flock(t); ship.position.set(((t * .55 + 14) % 60) - 30, sin(t * .9) * .05 - .15, -9); ship.rotation.set(sin(t * .7) * .012, .06, sin(t * .5) * .008);
       at.forEach(([x, z, r, a], i) => { o.position.set(x, .03 + sin(t * .9 + a * 3) * .02, z); o.rotation.set(0, a, 0); o.scale.setScalar(r); o.updateMatrix(); pads.setMatrixAt(i, o.matrix); }); pads.instanceMatrix.needsUpdate = true; lotus.forEach((f, i) => { f.rotation.z = sin(t * .8 + i) * .05; });
       palms.forEach(([x, y, z], i) => { for (let k = 0; k < 17; k++) { crown.position.set(x, y, z); crown.rotation.set(0, k / 17 * TAU * 2.6 + i, (k < 6 ? .55 : k < 12 ? .12 : -.35) + sin(t * 1.1 + i + k * .9) * .05); crown.scale.setScalar(.8 + (k % 3) * .1); crown.updateMatrix(); heads.setMatrixAt(i * 17 + k, crown.matrix); } }); heads.instanceMatrix.needsUpdate = true;
@@ -434,7 +436,7 @@ const PLACES = {
     for (const x of [-.215, .215]) limbs.push(limb(x, .5, [.28, .055, .045], [.25, .032], cloth, (v, d) => add(v, new T.SphereGeometry(.038, 10, 8), skinTone, 0, -d - .03)));
     const step = (d, bend = 0) => { const w = d / 1.35 * TAU; limbs.forEach(([u, v], i) => { const a = w + (i % 2) * PI + (i > 1 ? PI : 0); if (i < 2) { u.rotation.x = -.42 * sin(a) - .06; v.rotation.x = .12 + .85 * max(0, cos(a)) ** 1.6; } else { u.rotation.x = -.3 * sin(a); v.rotation.x = -.35 - .15 * sin(a); } }); hip.position.y = .895 + .018 * cos(2 * w); hip.rotation.y = .07 * sin(w); };
     const flock = birds(s, 14, V(30, 46, -120), 60, 1.2, "#3a1c26"), dust = mist(s, 10, () => V(rnd(-50, 50), rnd(0, 3), rnd(-60, -8)), 14, "#ffb070", .2);
-    return { s, shift: 0, fov: 30, cam: p => [V(mix(-9, 9, p), mix(4.4, 8, p), mix(12, 18, p)), V(mix(-2, 2, p), mix(4.8, 6, p), -40)], tick(t) {
+    return { s, fov: 30, cam: p => [V(mix(-9, 9, p), mix(4.4, 8, p), mix(12, 18, p)), V(mix(-2, 2, p), mix(4.8, 6, p), -40)], tick(t) {
       const place = (c, i) => { const d = t * pace - i * gap, x = ((d % loop) + loop) % loop - loop / 2; c.position.set(x, on(x), line(x)); c.rotation.y = PI / 2 - Math.atan(.2 * cos(x * .05)); return [d, x]; };
       step(place(man, 0)[0]); team.forEach(([c, h, walk], i) => { const [d, x] = place(c, i + 1), y = on(x); walk(d / h, t, f => (on(x + f * h) - y) / h); }); flock(t); dust(t); } };
   },
@@ -466,7 +468,7 @@ const PLACES = {
     for (const [a, b, dip] of [[V(-14, 10.5, -16), V(3, 4, -7), 2.4], [V(3, 4, -7), V(19, 13, -20), 3], [V(-14, 10.5, -16), V(19, 13, -20), 4.4]]) { const pts = [...Array(33)].map((_, j) => { const u = j / 32; return a.clone().lerp(b, u).setY(mix(a.y, b.y, u) - sin(u * PI) * dip); }); add(s, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, .025, 5), rope); pts.slice(0, 32).forEach((q, j) => { o.position.copy(q).lerp(pts[j + 1], .5); o.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), 0); o.scale.setScalar(a.distanceTo(b) / 40); o.updateMatrix(); flags.setMatrixAt(i, o.matrix); flags.setColorAt(i++, k.set(["#1f5fc4", "#ffffff", "#d0202e", "#1f8a4a", "#ffc21f"][j % 5])); }); }
     flags.frustumCulled = false; flags.castShadow = true; s.add(flags); add(s, new T.CylinderGeometry(.09, .13, 16, 8), std({ color: "#7a5a3a" }), 3, -4, -7);
     const flock = birds(s, 5, V(10, 30, -70), 40, 1.1, "#2a2026");
-    return { s, shift: .1, fov: 40, cam: p => [V(mix(-4, 5, p), mix(6, 10, p), mix(9, 4, p)), V(mix(8, 14, p), mix(20, 26, p), -120)], tick(t) { clouds(t); flock(t); } };
+    return { s, fov: 40, cam: p => [V(mix(-4, 5, p), mix(6, 10, p), mix(9, 4, p)), V(mix(8, 14, p), mix(20, 26, p), -120)], tick(t) { clouds(t); flock(t); } };
   },
 
   ghats() {
@@ -487,12 +489,12 @@ const PLACES = {
     const fg = new T.BufferGeometry(); fg.setAttribute("position", new T.BufferAttribute(pos, 3)); const flame = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { clock, px: { value: 1 } }, vertexShader: "uniform float clock, px; varying float f; void main(){ f = .8 + .2 * sin(clock * 11. + position.x * 40.) * sin(clock * 7. + position.z * 30.); vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = px * 1.5 * f / -p.z; }", fragmentShader: "varying float f; void main(){ vec2 p = (gl_PointCoord - .5) * 2.; p.y += .1; float g = exp(-dot(p, p) * 6.) * .42; vec2 q = vec2(p.x * 7., p.y * 3.4 + .2); float c = smoothstep(1., .1, length(vec2(q.x * (1. + max(0., -q.y) * 1.2), q.y))); gl_FragColor = vec4(vec3(1., .5, .14) * g + vec3(1.6, 1.15, .55) * c, 1.) * f * smoothstep(1., .6, length(p)); }" });
     const points = new T.Points(fg, flame); points.frustumCulled = false; s.add(points); for (const [x, y, z, k] of [[-6, 1, 0, 22], [6, 1, 1, 22], [-16, 4, -19, 120], [2, 5, -27, 150], [18, 5, -33, 150]]) { const l = new T.PointLight("#ff9a3c", k, k > 50 ? 34 : 18, 1.7); l.position.set(x, y, z); s.add(l); }
     const smoke = mist(s, 9, () => V(rnd(-34, 24), rnd(1, 5), rnd(-32, -16)), 9, "#8a7aa8", .22);
-    return { s, shift: 0, fov: 36, cam: p => [V(mix(5, 0, p), mix(3.4, 2.2, p), mix(17, 13, p)), V(-3, mix(5, 4.4, p), -22)], tick(t) { water.onTick(t); smoke(t); flame.uniforms.px.value = renderer.domElement.height; boats.forEach((b, i) => { b.rotation.x = sin(t * .8 + i) * .05; b.position.y = .5 + sin(t * .7 + i * 2) * .06; }); at.forEach(([x, z, a, k], i) => { const y = sin(t * .9 + a * 5) * .03; o.position.set(((x + t * .22 * k + 24) % 48) - 24, y, z + sin(t * .15 + a) * .7); o.rotation.y = a + t * .1; o.updateMatrix(); bowl.setMatrixAt(i, o.matrix); pos.set([o.position.x, y + .26, o.position.z], i * 3); }); bowl.instanceMatrix.needsUpdate = true; fg.attributes.position.needsUpdate = true; } };
+    return { s, fov: 36, cam: p => [V(mix(5, 0, p), mix(3.4, 2.2, p), mix(17, 13, p)), V(-3, mix(5, 4.4, p), -22)], tick(t) { water.onTick(t); smoke(t); flame.uniforms.px.value = renderer.domElement.height; boats.forEach((b, i) => { b.rotation.x = sin(t * .8 + i) * .05; b.position.y = .5 + sin(t * .7 + i * 2) * .06; }); at.forEach(([x, z, a, k], i) => { const y = sin(t * .9 + a * 5) * .03; o.position.set(((x + t * .22 * k + 24) % 48) - 24, y, z + sin(t * .15 + a) * .7); o.rotation.y = a + t * .1; o.updateMatrix(); bowl.setMatrixAt(i, o.matrix); pos.set([o.position.x, y + .26, o.position.z], i * 3); }); bowl.instanceMatrix.needsUpdate = true; fg.attributes.position.needsUpdate = true; } };
   },
 };
 
 // ---------- the arch that opens onto the next place
-const next = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
+const next = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 2 });
 const door = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { map: { value: next.texture }, k: { value: 0 }, aspect: { value: 1 } },
   vertexShader: "varying vec2 uv2; void main(){ uv2 = uv; gl_Position = vec4(position.xy, 0., 1.); }",
   fragmentShader: `varying vec2 uv2; uniform sampler2D map; uniform float k, aspect;
@@ -507,33 +509,55 @@ const screen = new T.Scene(); const sheet = new T.Mesh(new T.PlaneGeometry(2, 2)
 
 // ---------- running it
 const sections = [...document.querySelectorAll("[data-place]")].map(el => ({ el, name: el.dataset.place, place: null })), camera = new T.PerspectiveCamera(30, 1, .1, 4000), label = document.getElementById("place");
-let W = 0, H = 0, quality = min(devicePixelRatio, 2), slow = .012, since = 0, t = 12, before = 0, shown = -1, resize = false;
-function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); next.setSize(W * quality, H * quality); door.uniforms.aspect.value = W / H; stale = 2; }
-addEventListener("resize", size); size(); addEventListener("scroll", () => { stale = 2; }, { passive: true });
+let W = 0, H = 0, VH = 0, BAR = 0, quality = min(devicePixelRatio, 1.5), slow = .012, since = 0, t = 12, before = 0, shown = -1, resize = false;
+function size() { W = canvas.clientWidth; H = canvas.clientHeight; VH = innerHeight; BAR = canvas.getBoundingClientRect().top; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); next.setSize(W * quality, H * quality); door.uniforms.aspect.value = W / H; stale = 2; }
+addEventListener("resize", size); size(); let moved = -1e9; addEventListener("scroll", () => { stale = 2; moved = performance.now(); }, { passive: true });
 const build = i => { const s = sections[i]; if (s && !s.place && !s.broken) try { s.place = PLACES[s.name](); } catch (e) { s.broken = true; console.warn(`${s.name} is not shown:`, e); } return s?.place; };
 function look(place, p) {
-  const [from, at] = place.cam(calm ? .5 : clamp(p)), a = W / H, narrow = W < 900;
+  const [from, at] = place.cam(calm ? .5 : clamp(p)), a = W / H;
   camera.aspect = a; camera.near = place.near || .1; camera.fov = place.fov * (a < 1 ? 1 + (1 - a) * .75 : a < 1.5 ? 1 + (1.5 - a) * .2 : 1); camera.position.copy(from); camera.lookAt(at);
-  camera.setViewOffset(W, H, narrow ? 0 : -W * place.shift, narrow ? H * (a < .75 ? .2 : .16) : 0, W, H); camera.updateProjectionMatrix();
+  camera.updateProjectionMatrix();
   place.s.userData.dome.position.copy(camera.position);
 }
+const covers = [...document.querySelectorAll(innerWidth > 900 ? ".full, footer" : ".copy, .full, footer")];
+const covered = () => { const c = canvas.getBoundingClientRect(); return covers.some(el => { const r = el.getBoundingClientRect(); return r.top <= c.top && r.bottom >= c.bottom; }); }; // nothing to see, so nothing to draw
 function draw(ms) {
   const dt = calm ? 0 : clamp(ms / 1000 - before, 0, .06); before = ms / 1000; if (calm && stale-- <= 0) return;
   if (resize) { resize = false; size(); } // before drawing: this empties the canvas, so after drawing it would show as a blink
   t += dt; clock.value = t;
-  const rects = sections.map(s => s.el.getBoundingClientRect()); let i = 0; while (i < rects.length - 1 && rects[i + 1].top <= 0) i++;
-  const loud = self.voiceLevel?.() || 0, part = j => (H - rects[j].top) / (H + rects[j].height), a = build(i), open = i + 1 < rects.length ? clamp(1 - rects[i + 1].top / H) : 0;
-  if (!a) return;
+  const rects = sections.map(s => s.el.getBoundingClientRect()); let i = 0; while (i < rects.length - 1 && rects[i + 1].top <= BAR + 1) i++;
+  const loud = self.voiceLevel?.() || 0, part = j => (VH - rects[j].top) / (VH + rects[j].height), a = !sections[i].place && shown >= 0 && performance.now() - moved < 160 ? null : build(i), open = i + 1 < rects.length ? clamp((VH - rects[i + 1].top) / (VH - BAR)) : 0;
+  if (!a || covered()) return;
   a.s.userData.dome.material.uniforms.t.value = t; a.tick(t, dt, part(i), loud); look(a, i ? part(i) : clamp(-rects[0].top / rects[0].height)); renderer.setRenderTarget(null); renderer.autoClear = true; renderer.render(a.s, camera);
   const b = open > .001 && sections[i + 1].place; if (b) { b.s.userData.dome.material.uniforms.t.value = t; b.tick(t, dt, part(i + 1), loud); look(b, part(i + 1)); renderer.setRenderTarget(next); renderer.render(b.s, camera); renderer.setRenderTarget(null); door.uniforms.k.value = open; renderer.autoClear = false; renderer.render(screen, camera); }
-  const now = open > .55 ? i + 1 : i; if (now !== shown) { shown = now; slow = .012; since = ms; const q = sections[now].quality || min(devicePixelRatio, 2); if (q !== quality) { quality = q; resize = true; } label.textContent = sections[now].el.dataset.name; label.classList.toggle("left", sections[now].el.classList.contains("right")); sections.forEach((s, j) => { const h = s.place?.s.userData.sun.shadow; if (h?.map && abs(j - now) > 1) { h.map.dispose(); h.map = null; } }); } // far places give their shadow memory back
+  const now = open > .55 ? i + 1 : i; if (now !== shown) { shown = now; prepare(now + 1); slow = .012; since = ms; const q = sections[now].quality || min(devicePixelRatio, 1.5); if (q !== quality) { quality = q; resize = true; } label.textContent = sections[now].el.dataset.name; sections.forEach((s, j) => { const h = s.place?.s.userData.sun.shadow; if (h?.map && abs(j - now) > 1) { h.map.dispose(); h.map = null; } }); } // far places give their shadow memory back
   // draws less sharply only where this machine can't keep up; loading pauses and the moment between two places don't count
   if (dt && dt < .055 && !b && ms - since > 1500) { slow = slow * .97 + dt * .03; const least = slow > .034 ? .8 : min(devicePixelRatio, 1.3); if (slow > .0205 && quality > least) { sections[now].quality = quality = max(least, quality * min(.88, (.0167 / slow) ** .5)); slow = .012; since = ms; resize = true; } }
 }
-renderer.setAnimationLoop(draw);
 canvas.addEventListener("webglcontextlost", () => canvas.classList.remove("on"));
-canvas.addEventListener("webglcontextrestored", () => { pmrem = new T.PMREMGenerator(renderer); sections.forEach(s => { s.place = null; }); stale = 9; canvas.classList.add("on"); });
-requestAnimationFrame(() => canvas.classList.add("on"));
-// prepare the next places while the visitor reads: each is drawn once, very small, so its pictures and shapes are already on the graphics chip
-(async () => { const rest = ms => new Promise(r => setTimeout(r, ms)), tiny = new T.WebGLRenderTarget(32, 32, { type: T.HalfFloatType }); for (let i = 1; i < sections.length; i++) { await rest(500); const place = build(i); await rest(500); if (!place) continue; renderer.setRenderTarget(null); renderer.compile(place.s, camera); await rest(60); place.tick(t, 0, 0, 0); look(place, 0); renderer.autoClear = true; renderer.setRenderTarget(tiny); renderer.render(place.s, camera); renderer.setRenderTarget(null); stale = 2; } tiny.dispose(); })();
+canvas.addEventListener("webglcontextrestored", () => { pmrem = new T.PMREMGenerator(renderer); sections.forEach(s => { s.place = null; s.ready = false; }); stale = 9; canvas.classList.add("on"); });
+// Prepares only the place after the one on screen, in small steps, so that reading and scrolling never stop for it.
+// Each is drawn once, very small, so its pictures and shapes are already on the graphics chip.
+let queue = Promise.resolve();
+function prepare(i) { const s = sections[i]; if (s && !s.ready) { s.ready = true; queue = queue.then(() => warm(s, i)).catch(e => console.warn(`${s.name} was not prepared:`, e)); } }
+async function warm(s, i) {
+  const rest = ms => new Promise(r => setTimeout(r, ms)), place = build(i); if (!place) return;
+  await rest(60); await Promise.all(Object.values(files)); await rest(60); // its animals, once they have arrived
+  for (const target of [null, next]) { renderer.setRenderTarget(target); const compiled = renderer.compileAsync(place.s, camera); renderer.setRenderTarget(null); await compiled; await rest(30); }
+  const pictures = new Set(); place.s.traverse(o => [o.material].flat().forEach(m => m && Object.values(m).forEach(v => v?.isTexture && pictures.add(v))));
+  for (const p of pictures) { renderer.initTexture(p); await rest(16); }
+  const tiny = new T.WebGLRenderTarget(32, 32, { type: T.HalfFloatType }), shapes = [];
+  place.s.traverse(o => { if (o.isLight) o.layers.enable(1); else if (o.isMesh || o.isPoints || o.isSprite || o.isLine) shapes.push(o); });
+  while (shapes.length) { // a few shapes at a time
+    const some = shapes.splice(0, 3); some.forEach(o => o.layers.enable(1)); camera.layers.set(1);
+    place.tick(t, 0, 0, 0); look(place, 0); renderer.autoClear = true; renderer.setRenderTarget(tiny); renderer.render(place.s, camera); renderer.setRenderTarget(null);
+    camera.layers.set(0); some.forEach(o => o.layers.disable(1)); await rest(16);
+  }
+  stale = 2; tiny.dispose();
+}
+{ // the place on screen first, as soon as it can be drawn; that then asks for the next one
+  let i = 0; while (i < sections.length - 1 && sections[i + 1].el.getBoundingClientRect().top <= BAR + 1) i++;
+  const s = sections[i], place = build(i); s.ready = true;
+  queue = (place ? renderer.compileAsync(place.s, camera) : queue).catch(() => {}).then(() => { renderer.setAnimationLoop(draw); canvas.classList.add("on"); }).then(() => new Promise(r => setTimeout(r, 1200)));
+}
 self.journey = { sections, quality: () => quality, pace: () => slow }; // for checking in the console
