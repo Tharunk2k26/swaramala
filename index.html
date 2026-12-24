@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swaramala voices</title>
+<meta name="description" content="Indian voices, starting with Hindi. We’re building text to speech and voice copying for India’s 22 scheduled languages.">
+<meta name="claude:search" content="Website for Swaramala, a planned text-to-speech and voice cloning service for India's 22 scheduled languages, not on sale yet, told as an animated 3D journey. Scrolling travels from the Taj Mahal to a dancing peacock, a running Bengal tiger, elephants, Kerala backwaters, a desert camel caravan, the Himalayas and lamps on the Ganga. Visitors play training clips, meet four models, and work out a bill in rupees with GST. Also: AI voice landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Mukta:wght@400;600;800&family=Noto+Sans+Meetei+Mayek&family=Noto+Sans+Ol+Chiki&display=swap">
+<style>
+:root{color-scheme:dark;--gold:#ffcf5c;--shade:#2a140f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#2a1712;color:#fff;font:18px/1.6 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+#world{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}#world.on{opacity:1}
+main,footer{position:relative}
+h1,h2,h3,.logo,.said,.rs,.big{font-family:"Tiro Devanagari Sanskrit","Tiro Devanagari Hindi",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,5.2vw,80px)}h2{font-size:clamp(40px,5vw,72px)}h3{font-size:30px}
+p{margin:0;max-width:56ch}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{font:600 18px/1.2 Mukta,system-ui,sans-serif;min-height:50px;padding:12px 26px;border:0;border-radius:3px;background:var(--gold);color:#2a0d0c;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:#ffe08f}
+.plain{background:#0003;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}.plain:hover{background:#fff;color:#2a0d0c}
+
+nav{position:absolute;z-index:3;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:2px 30px;padding:18px max(5vw,20px)}
+.logo{font-size:30px;text-decoration:none;margin-right:auto}
+nav div{display:flex;gap:4px 26px;overflow-x:auto}
+nav div a{flex:none;font-weight:600;text-decoration:none;padding:10px 0;text-shadow:0 1px 8px #0008}nav div a:hover{color:var(--gold)}
+
+section{position:relative;min-height:190svh;padding:62svh max(5vw,20px) 34svh;display:flex;align-items:center}
+section::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--shade),color-mix(in srgb,var(--shade) 90%,transparent) calc(5vw + 300px),color-mix(in srgb,var(--shade) 66%,transparent) calc(5vw + 560px),color-mix(in srgb,var(--shade) 22%,transparent) calc(5vw + 760px),transparent calc(5vw + 960px));opacity:.92;-webkit-mask:linear-gradient(transparent,#000 34svh,#000 calc(100% - 30svh),transparent);mask:linear-gradient(transparent,#000 34svh,#000 calc(100% - 30svh),transparent)}
+section.right{justify-content:flex-end}section.right::before{transform:scaleX(-1)}
+section.wide::before{background:color-mix(in srgb,var(--shade) 60%,transparent)}
+.copy{position:relative;width:min(100%,560px);display:grid;gap:22px;justify-items:start;text-shadow:0 1px 9px #000a}.btn,.bahi,pre{text-shadow:none}
+section:not(#top){scroll-margin-top:-45svh}
+.wide .copy{width:100%;max-width:1240px;margin:auto}
+#top{min-height:170svh;padding-top:0;align-items:flex-start}
+#top::before{-webkit-mask:linear-gradient(#000 60svh,transparent 130svh);mask:linear-gradient(#000 60svh,transparent 130svh);opacity:.86}
+#top .copy{width:min(100%,740px);min-height:100svh;align-content:center;padding:90px 0 60px}
+.lead{font-size:21px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.note{min-height:1.6em;font-weight:600}
+.state{font-weight:600;color:var(--gold)}
+ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+#place{position:fixed;z-index:2;right:max(3vw,16px);bottom:24px;margin:0;font-size:15px;text-shadow:0 1px 6px #000c;pointer-events:none}#place.left{right:auto;left:max(3vw,16px)}
+
+.pick{border:0;margin:0;padding:0;display:grid;gap:4px}
+.pick label{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}
+input[type=radio]{accent-color:var(--gold);width:20px;height:20px;flex:none;margin:0}
+.said{font-size:clamp(30px,3.4vw,46px);line-height:1.35;min-height:2.7em;color:var(--gold)}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);cursor:pointer;margin:0}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;width:100%}
+.ends{display:flex;justify-content:space-between;font-size:15px}
+.langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;width:100%}
+.langs strong{display:block;font:400 25px/1.45 "Tiro Devanagari Sanskrit",Mukta,"Noto Sans Meetei Mayek","Noto Sans Ol Chiki",system-ui,sans-serif;color:var(--gold)}
+.langs [dir=rtl]{text-align:left}
+.langs div{font-size:15px;line-height:1.35}
+pre{margin:0;overflow-x:auto;width:100%;background:#0007;padding:20px;border-radius:3px;font:15px/1.65 ui-monospace,Menlo,Consolas,monospace}
+
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%}
+.plans article{background:#2b0d14e0;padding:26px 22px;display:grid;gap:12px;align-content:start;border-radius:140px 140px 3px 3px / 60px 60px 3px 3px;border:1px solid #ffcf5c66;text-align:center;justify-items:center}
+.plans h3 span{display:block;font-size:22px;color:var(--gold);margin-bottom:6px}
+.rs{font-size:44px}.rs small{display:block;font:400 16px/1.4 Mukta,sans-serif}
+.khata{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;width:100%;margin-top:20px}
+.khata>div{display:grid;gap:12px}
+.big{font-size:40px}
+.bahi{background:#a11a22;padding:14px 14px 14px 42px;position:relative;box-shadow:0 18px 44px #0008}
+.bahi::before{content:"";position:absolute;left:20px;inset-block:14px;border-left:3px dashed #fff}
+.bahi dl{margin:0;background:#fff6e3;color:#2a0d0c;padding:16px clamp(16px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto}
+.bahi dt,.bahi dd{margin:0;padding:9px 0;border-bottom:1px solid #d99}.bahi dd{text-align:right;font-variant-numeric:tabular-nums}
+.bahi .sum{font-weight:800;font-size:24px;border:0;padding-top:12px}
+
+details{border-top:1px solid #fff8;width:100%}
+summary{font-weight:600;font-size:21px;padding:14px 0;cursor:pointer}
+details p{padding-bottom:18px}
+#close{min-height:200svh;justify-content:center;padding-bottom:20svh}
+#close::before{background:linear-gradient(transparent 40%,#070b22cc)}
+#close .copy{justify-items:center;text-align:center;width:min(100%,820px)}
+footer{background:#070b22;padding:44px max(5vw,20px);font-size:15px}
+footer>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 60px}
+footer p{max-width:70ch}
+
+@media(max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.khata,footer>div{grid-template-columns:minmax(0,1fr)}
+ section::before,section.right::before{transform:none;background:color-mix(in srgb,var(--shade) 78%,transparent)}
+ #top .copy{align-content:end;padding-bottom:2svh;gap:16px}#top::before{background:linear-gradient(transparent 38svh,color-mix(in srgb,var(--shade) 80%,transparent) 56svh,var(--shade) 80svh);-webkit-mask:linear-gradient(#000 100svh,transparent 150svh);mask:linear-gradient(#000 100svh,transparent 150svh);opacity:.9}#close::before{background:linear-gradient(transparent 30%,#070b22cc)}.copy{width:min(100%,640px)}}
+@media(max-width:900px){#place{display:none}}
+@media(max-width:520px){body{font-size:17px}h1{font-size:min(9.8vw,40px)}.lead{font-size:18px;line-height:1.5}.acts{gap:10px}.acts .btn{padding:12px 16px;font-size:16px}#top .copy{gap:14px;padding-bottom:24px}.note:empty{display:none}nav div{width:100%}.plans{grid-template-columns:minmax(0,1fr)}.plans article{border-radius:3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#world{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<nav aria-label="Main">
+  <a class="logo" href="#top">Swaramala <span lang="hi">स्वरमाला</span></a>
+  <div><a href="#listen">Listen</a><a href="#models">Models</a><a href="#prices">Prices</a><a href="#questions">Questions</a></div>
+</nav>
+<p id="place" aria-hidden="true"></p>
+
+<main>
+<section id="top" data-place="taj" data-name="Taj Mahal, Agra" style="--shade:#3b2233"><div class="copy">
+  <h1>Indian voices, starting with Hindi</h1>
+  <p class="lead">We’re building a voice that reads your writing aloud, and copies a voice when its owner says yes. It’s learning Hindi now. All 22 scheduled languages are planned.</p>
+  <div class="acts"><button class="btn" id="hello">Hear it say namaste</button><a class="btn plain" href="#prices">See prices in ₹</a></div>
+  <p class="note" id="note" role="status"></p>
+</div></section>
+
+<section id="listen" data-place="peacock" data-name="Peacock in the monsoon, the national bird" style="--shade:#10302e"><div class="copy">
+  <h2>Mayur <span lang="hi">मयूर</span></h2>
+  <p class="lead">The first voice, named after the peacock. It reads Hindi aloud. Press play and watch his tail move with the voice.</p>
+  <fieldset class="pick" id="pick"><legend style="padding:0">We asked it to say</legend></fieldset>
+  <div><p style="font-size:15px">A speech recogniser heard, mistakes included</p><p class="said" id="heard" lang="hi" aria-live="polite"></p></div>
+  <div class="step"><button class="btn" id="play">Play</button><div><input type="range" id="when" min="0" aria-label="Training step"><div class="ends"><span id="first"></span><span id="last"></span></div></div></div>
+  <p>Move the slider left to hear earlier versions. These are real clips, saved every 2,000 steps of training.</p>
+</div></section>
+
+<section id="models" class="right" data-place="tiger" data-name="Bengal tiger, the national animal" style="--shade:#3a1c08"><div class="copy">
+  <h2>Bagh <span lang="hi">बाघ</span></h2>
+  <p class="lead">Bagh will build on Mayur’s Hindi and add Tamil, Telugu, Bengali, Marathi and Kannada.</p>
+  <p class="state">Next, once Hindi is clear</p>
+  <p>At launch you’ll be able to call our voices from your own app. This is a preview of the API, where “priya” stands for a voice you have added:</p>
+  <pre tabindex="0" id="code">curl $SWARAMALA_URL/v1/audio/speech \
+  -H "Authorization: Bearer $API_KEY" \
+  -d '{"text": "नमस्ते, आप कैसे हैं?",
+       "voice": "priya",
+       "language": "Hindi"}' -o namaste.wav</pre>
+  <button class="btn plain" id="copy">Copy code</button>
+</div></section>
+
+<section data-place="elephant" data-name="Elephants by a South Indian temple" style="--shade:#3d1626"><div class="copy">
+  <h2>Gaj <span lang="hi">गज</span></h2>
+  <p class="lead">Elephants are known for their memory. Gaj will listen to someone for a few seconds, then say new words in their voice.</p>
+  <p class="state">In training. It says most of the words, but doesn’t sound like the speaker yet</p>
+  <p>It will need three things from you:</p>
+  <ul><li>A clear recording, 3 to 8 seconds long</li><li>The exact words spoken in it</li><li>The speaker’s permission</li></ul>
+  <p>A voice belongs to the person who speaks with it. You must have their permission before you upload it.</p>
+</div></section>
+
+<section class="right" data-place="kerala" data-name="Lotus and houseboat, Kerala backwaters" style="--shade:#0f3029"><div class="copy">
+  <h2>Kamal <span lang="hi">कमल</span></h2>
+  <p class="lead">One lotus, many petals. Kamal will speak all 22 scheduled languages of India.</p>
+  <p class="state">Planned, after Bagh</p>
+  <div class="langs" id="langs"></div>
+</div></section>
+
+<section id="prices" class="wide" data-place="desert" data-name="Camel caravan, Thar desert" style="--shade:#2b0f1c"><div class="copy">
+  <h2>Prices in rupees</h2>
+  <p class="lead">The prices we plan to launch with, before 18% GST. You can’t buy a plan yet. Hindi comes first, and voice copying is included only once it sounds like the speaker. 10,000 characters is about 11 minutes of speech.</p>
+  <div class="plans" id="plans"></div>
+  <div class="khata">
+    <div><h3>Work out your bill</h3><label for="chars">Characters you need each month</label><p class="big" id="need"></p><input type="range" id="chars" min="0" max="100" value="55"><p id="advice" role="status"></p></div>
+    <div class="bahi"><dl id="paper"></dl></div>
+  </div>
+</div></section>
+
+<section id="questions" data-place="himalaya" data-name="Prayer flags in the Himalayas" style="--shade:#12294a"><div class="copy">
+  <h2>Questions people ask</h2>
+  <div style="width:100%">
+    <details open><summary>Can I use it today?</summary><p>Not yet. Mayur is still in training and gets some words wrong. Sign-ups open when it reads new Hindi sentences reliably.</p></details>
+    <details><summary>When will it launch?</summary><p>We don’t have a date yet. Hindi comes first, and the other languages follow once it is clear.</p></details>
+    <details><summary>Does it sound human?</summary><p>It gets clearer as it trains, but it isn’t there yet. Play the clips above and judge for yourself.</p></details>
+    <details><summary>How will I pay?</summary><p>We plan to take UPI, cards and net banking, and to send a GST invoice for every payment.</p></details>
+    <details><summary>What if I use more than my plan?</summary><p>Paid plans continue at the extra rate shown, charged per 10,000 characters. The free plan stops at its limit, so it can never cost you anything.</p></details>
+    <details><summary>Whose voices did it learn from?</summary><p>Real speakers recorded for two open collections by AI4Bharat at IIT Madras, Rasa and IndicVoices-R, both under the CC BY 4.0 licence.</p></details>
+  </div>
+</div></section>
+
+<section id="close" data-place="ghats" data-name="Evening lamps on the Ganga, Varanasi" style="--shade:#070b22"><div class="copy">
+  <h2>One language at a time, starting with Hindi</h2>
+  <p class="lead">Swaramala <span lang="hi">स्वरमाला</span> joins <span lang="hi">स्वर</span>, a musical note or a vowel, with <span lang="hi">माला</span>, a garland.</p>
+  <div class="acts" style="justify-content:center"><a class="btn" href="#listen">Listen again</a><a class="btn plain" href="#prices">See prices in ₹</a></div>
+</div></section>
+</main>
+
+<footer><div>
+  <p>Speech data: <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> and <a href="https://huggingface.co/datasets/ai4bharat/indicvoices_r">IndicVoices-R</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cut into clips and converted for training. Built from Qwen3-0.6B and Qwen’s speech tokenizer with OmniVoice’s training code, all Apache 2.0.</p>
+  <p>3D models, changed by us (resized, relit, surfaces adjusted, new skeletons and walks for the elephant and camel, a cloth added to the elephant, parts of the temple hidden), all <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: <a href="https://sketchfab.com/3d-models/running-tiger-fc2c7fd74dd04e39935803b884c77258">Running Tiger</a> by Amil (francescolima74), <a href="https://sketchfab.com/3d-models/walking-elephant-2705e7483341479e8015d996cd766611">walking elephant</a> by Erina eka syaharani, <a href="https://sketchfab.com/3d-models/camel-44ef2ea4b50a49e395e5e3ebbdc99f98">camel</a> by omarme37, <a href="https://sketchfab.com/3d-models/south-indian-temple-modular-kit-25f0176668004faa98ec351e04e58920">South Indian Temple - Modular Kit</a> by rSquare, <a href="https://sketchfab.com/3d-models/stylized-lotus-flower-12768caa111f446b8796e70f9cc53a23">Stylized Lotus Flower</a> by Kigha. We made the other scenes. 3D engine: three.js (MIT). Fonts: Tiro Devanagari, Mukta and Noto Sans (SIL Open Font License).</p>
+</div></footer>
+
+<script src="plans.js"></script>
+<script src="clips.js"></script>
+<script src="page.js"></script>
+<script type="module" src="journey.js"></script>
+</body>
+</html>
