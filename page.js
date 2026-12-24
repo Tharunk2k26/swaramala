@@ -1,4 +1,4 @@
-// Everything on the page that is not the 3D journey: playing clips, languages, prices.
+// Everything on the page that is not the 3D journey: playing clips and working out bills.
 {
 const $ = id => document.getElementById(id);
 const num = n => n.toLocaleString("en-IN"), rs = n => "₹" + num(n);
@@ -40,11 +40,8 @@ $("play").onclick = e => play(chosen(), e.currentTarget, "");
 $("hello").onclick = e => play(CLIPS.clips[0][latest], e.currentTarget, `Step ${num(CLIPS.steps[latest])} of training: “${CLIPS.asked[0]}”`);
 show();
 
-$("langs").innerHTML = [["Hindi", "हिन्दी", "hi"], ["Tamil", "தமிழ்", "ta"], ["Telugu", "తెలుగు", "te"], ["Bengali", "বাংলা", "bn"], ["Marathi", "मराठी", "mr"], ["Kannada", "ಕನ್ನಡ", "kn"], ["Assamese", "অসমীয়া", "as"], ["Bodo", "बड़ो", "brx"], ["Dogri", "डोगरी", "doi"], ["Gujarati", "ગુજરાતી", "gu"], ["Kashmiri", "کٲشُر", "ks"], ["Konkani", "कोंकणी", "kok"], ["Maithili", "मैथिली", "mai"], ["Malayalam", "മലയാളം", "ml"], ["Manipuri", "ꯃꯤꯇꯩꯂꯣꯟ", "mni"], ["Nepali", "नेपाली", "ne"], ["Odia", "ଓଡ଼ିଆ", "or"], ["Punjabi", "ਪੰਜਾਬੀ", "pa"], ["Sanskrit", "संस्कृतम्", "sa"], ["Santali", "ᱥᱟᱱᱛᱟᱲᱤ", "sat"], ["Sindhi", "سنڌي", "sd"], ["Urdu", "اردو", "ur"]]
-  .map(([en, own, id]) => `<div><strong lang="${id}" ${/^(ks|sd|ur)$/.test(id) ? 'dir="rtl"' : ""}>${own}</strong>${en}</div>`).join("");
 
 const lakh = n => n >= 1e7 ? num(n / 1e7) + " crore" : n >= 1e5 ? num(n / 1e5) + " lakh" : num(n);
-$("plans").innerHTML = PLANS.map(p => `<article><h3><span lang="hi">${p.hi}</span>${p.name}</h3><p>${p.for}</p><p class="rs">${rs(p.price)}<small>a month</small></p><p><strong>${lakh(p.chars)}</strong> characters${p.extra ? `, then ₹${p.extra} per 10,000` : ", no extra use"}</p><p>${p.voices ? `<strong>${p.voices}</strong> copied voice${p.voices > 1 ? "s" : ""}` : "Our own voices only"}</p><button class="btn" id="see-${p.id}" aria-label="See monthly cost for ${p.name}">See monthly cost</button></article>`).join("");
 const slider = $("chars"), size = v => { const n = 10 ** (4 + v / 100 * 3.3), unit = 10 ** Math.floor(Math.log10(n)) / 2; return Math.round(n / unit) * unit; };
 function count(chars, plan = cheapest(chars)) {
   const b = bill(plan, chars), best = cheapest(chars);

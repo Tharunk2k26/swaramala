@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Swaramala: Indian text to speech and voice cloning</title>
+<meta name="description" content="Write to Swaramala about Hindi and Indian-language text to speech, voice cloning, early access, or lending us your voice.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Mukta:wght@400;600&display=swap">
+<link rel="stylesheet" href="/page.css">
+<link rel="canonical" href="https://swaramala.pages.dev/contact">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Swaramala">
+<meta property="og:title" content="Contact Swaramala: Indian text to speech and voice cloning"><meta property="og:description" content="Write to Swaramala about Hindi and Indian-language text to speech, voice cloning, early access, or lending us your voice.">
+<meta property="og:url" content="https://swaramala.pages.dev/contact">
+<meta property="og:image" content="https://swaramala.pages.dev/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<script>if(location.hostname.endsWith("github.io"))location.replace("https://swaramala.pages.dev/contact")</script>
+</head>
+<body>
+<nav aria-label="Main"><a class="logo" href="/">Swaramala <span lang="hi">स्वरमाला</span></a><a href="/#listen">Listen</a><a href="/#prices">Prices</a><a href="/free-indian-voice-models">Free models</a><a href="/contact" aria-current="page">Contact</a></nav>
+<main>
+<h1>Contact us</h1>
+<p class="lead">Ask a question, tell us which language you need, or ask to hear when Hindi is ready. We’ll reply to the email address you give.</p>
+<form method="post" action="/api/contact">
+  <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
+  <label>Your email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+  <label>Your message<textarea name="message" minlength="10" maxlength="4000" required></textarea></label>
+  <label class="trap" aria-hidden="true">Leave this empty<input name="leave_empty" tabindex="-1" autocomplete="off"></label>
+  <button>Send message</button>
+</form>
+<p>We store your name, email and message only so we can reply. To have them deleted, send us another message from here and say so. Please don’t send passwords or card details.</p>
+</main>
+<footer>Swaramala is building text to speech for India’s 22 scheduled languages, starting with Hindi. It isn’t on sale yet.</footer>
+</body>
+</html>

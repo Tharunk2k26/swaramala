@@ -1,0 +1,25 @@
+// node test_worker.mjs   (runs the contact form against a real SQLite table in memory)
+import assert from "assert";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "fs";
+const code = readFileSync(new URL("./_worker.js", import.meta.url), "utf8");
+const worker = (await import("data:text/javascript," + encodeURIComponent(code))).default;
+const db = new DatabaseSync(":memory:");
+db.exec(code.match(/CREATE TABLE.*;/)[0]);
+const env = { ASSETS: { fetch: () => new Response("file") }, DB: { prepare: q => ({ bind: (...a) => ({ run: async () => ({ meta: { changes: db.prepare(q).run(...a).changes } }) }) }) } };
+const site = "https://x.test", good = { name: "Asha", email: "asha@example.com", message: "नमस्ते, I'd like to try '); DROP TABLE messages;--" };
+const send = (fields, headers = { origin: site }, e = env) => { const body = new URLSearchParams(fields).toString(); return worker.fetch(new Request(site + "/api/contact", { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded", "content-length": String(body.length), ...headers } }), e); };
+const rows = () => db.prepare("SELECT name, email, message FROM messages").all();
+let r = await send(good);
+assert.equal(r.status, 303); assert.equal(r.headers.get("location"), site + "/thanks");
+assert.deepEqual({ ...rows()[0] }, good);
+for (const bad of [{ name: " " }, { email: "nope" }, { email: "a b@c.d" }, { message: "short" }, { message: "x".repeat(4001) }, { leave_empty: "bot" }]) assert.equal((await send({ ...good, ...bad })).status, 400, JSON.stringify(bad));
+assert.equal((await send(good, { origin: "https://evil.test" })).status, 403);
+assert.equal((await send(good, { origin: site, "content-length": "60000" })).status, 413);
+assert.equal((await send(good, { origin: site }, { ...env, DB: undefined })).status, 500);
+assert.equal(rows().length, 1);
+for (let i = 1; i < 30; i++) await send(good);
+assert.equal((await send(good)).status, 429); assert.equal(rows().length, 30);
+assert.equal((await worker.fetch(new Request(site + "/api/contact"), env)).headers.get("location"), site + "/contact");
+assert.equal(await (await worker.fetch(new Request(site + "/"), env)).text(), "file");
+console.log("ok");
