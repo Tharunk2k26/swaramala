@@ -22,23 +22,11 @@ function play(clip, button, note) {
 }
 self.voiceLevel = () => now ? now.clip.env[Math.floor(now.audio.currentTime * 25)] || 0 : 0; // journey.js moves the peacock's tail with this
 
-const when = $("when"), latest = CLIPS.steps.length - 1;
-$("pick").insertAdjacentHTML("beforeend", CLIPS.asked.map((s, i) => `<label><input type="radio" name="ask" id="ask${i}" value="${i}" ${i ? "" : "checked"}><span lang="hi">${s}</span></label>`).join(""));
-when.max = when.value = latest;
-$("first").textContent = "Step " + num(CLIPS.steps[0]);
-const chosen = () => CLIPS.clips[+document.querySelector("[name=ask]:checked").value][when.value];
-function show() {
-  stop();
-  $("play").textContent = "Play";
-  $("heard").textContent = chosen().heard;
-  $("last").textContent = "Step " + num(CLIPS.steps[when.value]) + " of 30,000";
-  when.setAttribute("aria-valuetext", "Step " + num(CLIPS.steps[when.value]));
-}
-when.oninput = show;
-$("pick").onchange = show;
+$("pick").insertAdjacentHTML("beforeend", CLIPS.map((c, i) => `<label><input type="radio" name="ask" id="ask${i}" value="${i}" ${i ? "" : "checked"}><span lang="hi">${c.asked}</span></label>`).join(""));
+const chosen = () => CLIPS[document.querySelector("[name=ask]:checked").value];
+$("pick").onchange = () => { stop(); $("play").textContent = "Play"; };
 $("play").onclick = e => play(chosen(), e.currentTarget, "");
-$("hello").onclick = e => play(CLIPS.clips[0][latest], e.currentTarget, `Step ${num(CLIPS.steps[latest])} of training: “${CLIPS.asked[0]}”`);
-show();
+$("hello").onclick = e => play(CLIPS[0], e.currentTarget, `“${CLIPS[0].asked}”`);
 
 
 const lakh = n => n >= 1e7 ? num(n / 1e7) + " crore" : n >= 1e5 ? num(n / 1e5) + " lakh" : num(n);
