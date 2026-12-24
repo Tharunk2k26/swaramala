@@ -101,7 +101,7 @@ form button{font-weight:500;min-height:48px;padding:12px 28px;border:0;border-ra
 th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);font-weight:400}thead th{color:var(--quiet)}.compare{min-width:640px;font-size:17px}.compare thead th{color:var(--ink);font-size:22px;font-weight:500}.compare td,.compare thead th{width:17%}tbody th{font-weight:500}
 
 footer{border-top:1px solid var(--line);padding:44px max(24px,calc(50vw - 590px));font-size:15px;color:var(--quiet)}
-footer>div{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px 60px}footer strong{color:var(--ink);font-weight:600}
+footer>div{display:grid;grid-template-columns:2fr 1fr;gap:24px 60px}footer strong{color:var(--ink);font-weight:600}
 
 @media(max-width:760px){
  .menu{display:block}#links{display:none}
