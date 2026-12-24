@@ -3,6 +3,8 @@
 const $ = id => document.getElementById(id);
 const num = n => n.toLocaleString("en-IN"), rs = n => "₹" + num(n);
 
+$("links").onclick = e => e.currentTarget.hidePopover(); // the phone menu closes on links within the page
+
 if ($("play")) {
 // One sentence, and you change who says it: tap a bead for the language; choosing a model or a voice appears once there is more than one.
 const button = $("play"), beads = [...document.querySelectorAll("#mala button")], calm = matchMedia("(prefers-reduced-motion:reduce)").matches;

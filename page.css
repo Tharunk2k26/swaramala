@@ -15,23 +15,35 @@ button{font:inherit;cursor:pointer}
 
 nav{position:sticky;top:0;z-index:2;height:68px;display:flex;align-items:center;gap:32px;padding:0 max(24px,calc(50vw - 590px));background:#fffffff2;border-bottom:1px solid var(--line)}
 .logo{flex:none;font-size:23px;font-weight:600;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
-nav div{display:flex;gap:28px;overflow-x:auto}nav div a{flex:none;text-decoration:none;font-size:16px;padding:8px 0}nav div a:hover,nav div [aria-current]{color:var(--accent)}
+#links{display:flex;align-items:center;gap:28px;position:static;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible}
+#links a{text-decoration:none;font-size:16px;padding:8px 0}#links a:hover,#links [aria-current]{color:var(--accent)}
+#links [href="/contact"]{padding:9px 20px;border-radius:22px;background:var(--ink);color:#fff;font-weight:500}#links [href="/contact"]:is(:hover,[aria-current]){background:var(--accent)}
+.menu{display:none;border:1px solid #cfcfdd;background:#fff;border-radius:22px;min-height:44px;padding:0 20px;font-size:16px;font-weight:500;color:inherit}
 
 section{padding:100px max(24px,calc(50vw - 590px));display:grid;gap:22px}
 .tint{background:var(--tint)}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
-#listen{padding-block:72px 60px;gap:18px}#listen .small{max-width:90ch}#listen h1{font-size:clamp(40px,5.6vw,76px)}
+#listen{padding-block:34px 60px;gap:18px}#listen .small{max-width:90ch}
 
-/* the garland: one bead for each language, hanging in a curve; the sound travels along it */
-.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 60px;align-items:end}
-.mala{--sag:118px;list-style:none;margin:26px 0 0;padding:0 0 calc(var(--sag) + 34px);display:flex;justify-content:space-between;position:relative}
-.mala::before{content:"";position:absolute;inset:23px 23px auto;height:var(--sag);background:var(--line);clip-path:polygon(0 0,5% 19%,10% 36%,15% 51%,20% 64%,25% 75%,30% 84%,35% 91%,40% 96%,45% 99%,50% 100%,55% 99%,60% 96%,65% 91%,70% 84%,75% 75%,80% 64%,85% 51%,90% 36%,95% 19%,100% 0,100% 1.5px,95% calc(19% + 1.5px),90% calc(36% + 1.5px),85% calc(51% + 1.5px),80% calc(64% + 1.5px),75% calc(75% + 1.5px),70% calc(84% + 1.5px),65% calc(91% + 1.5px),60% calc(96% + 1.5px),55% calc(99% - 1px),50% calc(100% - 1.5px),45% calc(99% - 1px),40% calc(96% - 1.5px),35% calc(91% + 1.5px),30% calc(84% + 1.5px),25% calc(75% + 1.5px),20% calc(64% + 1.5px),15% calc(51% + 1.5px),10% calc(36% + 1.5px),5% calc(19% + 1.5px),0 1.5px)}
-.mala li{--x:calc(var(--i) / 21);transform:translateY(calc(var(--sag) * 4 * var(--x) * (1 - var(--x))))}
-.mala button{width:46px;height:46px;padding:0;border:1px solid #d3d3e0;border-radius:50%;background:#fff;color:var(--quiet);font-size:19px;line-height:1;display:grid;place-items:center;scale:var(--loud,1)}
-.mala [data-when=next]{background:#eeedfb;border-color:#eeedfb;color:var(--accent)}
-.mala [data-when=now]{background:var(--accent);border-color:var(--accent);color:#fff}
-.mala button:hover{border-color:var(--accent)}.mala [aria-pressed=true]{outline:2px solid var(--accent);outline-offset:4px;border-radius:50%}
-.player{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;background:var(--tint);border-radius:22px;padding:28px 32px}
+/* The garland: a necklace of glass beads around the headline, one for each language, with Hindi as its pendant.
+   garland.py writes each bead's place (--x --y, on phones --a --b) and hue (--h). The sound travels along it (--loud). */
+#listen{background:radial-gradient(46% 420px at 12% 260px,oklch(.95 .035 30/.8),#fff0),radial-gradient(46% 420px at 88% 260px,oklch(.95 .035 205/.8),#fff0),radial-gradient(50% 380px at 50% 560px,oklch(.94 .04 285/.9),#fff0),#fff}
+.neck{position:relative;container-type:inline-size;width:min(100%,1240px);margin:auto}
+.top{position:absolute;inset:0 0 auto;margin:auto;width:58%;padding-top:2.6cqw;display:grid;gap:1.4cqw;justify-items:center;text-align:center}
+#listen h1{font-size:clamp(30px,5.3cqw,66px)}.top .lead{font-size:clamp(16px,1.6cqw,20px);max-width:34ch}
+.mala{list-style:none;margin:0;padding:0;position:relative;aspect-ratio:1240/470;transform-origin:50% -20%;animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}
+.mala li{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%}
+.mala .string{inset:0;translate:none}.thread{display:block;width:100%;fill:none}.thread.small{display:none}
+.thread path{stroke:#b79a5b;stroke-width:1.3}.thread circle{fill:#fff;stroke:#c9b27c;stroke-width:1}
+.mala button{--s:4.7cqw;width:var(--s);height:var(--s);padding:0;border:0;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--s)*.4);line-height:1;color:oklch(.36 .09 var(--h));scale:var(--loud,1);
+ background:radial-gradient(circle at 33% 22%,#fff 0 4%,#fffc 10%,#fff0 25%),radial-gradient(circle at 64% 88%,#ffffffd9,#fff0 40%),radial-gradient(circle at 50% 36%,oklch(.985 .012 var(--h)) 12%,oklch(.93 .04 var(--h)) 62%,oklch(.83 .075 var(--h)));
+ box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 -.5cqw .9cqw oklch(.72 .1 var(--h)/.35),0 1px 2px oklch(.5 .08 var(--h)/.35),0 .9cqw 1.5cqw -.5cqw oklch(.62 .13 var(--h)/.55);transition:translate .25s}
+.mala [data-when=next]{color:oklch(.32 .13 var(--h));background:radial-gradient(circle at 33% 22%,#fff 0 4%,#fffc 10%,#fff0 25%),radial-gradient(circle at 64% 88%,#ffffffb3,#fff0 38%),radial-gradient(circle at 50% 36%,oklch(.93 .045 var(--h)) 10%,oklch(.84 .095 var(--h)) 62%,oklch(.7 .14 var(--h)))}
+.mala [data-when=now]{--s:7cqw;color:#fff;background:radial-gradient(circle at 33% 20%,#fff 0 3%,#fff9 9%,#fff0 24%),radial-gradient(circle at 64% 90%,oklch(.8 .13 var(--h)/.85),#fff0 42%),radial-gradient(circle at 50% 36%,oklch(.56 .2 var(--h)),oklch(.4 .19 var(--h)) 70%,oklch(.3 .15 var(--h)));text-shadow:0 1px 2px #0005}
+.mala button:hover{translate:0 -4px}
+.mala [aria-pressed=true]{outline:2px solid oklch(.5 .17 var(--h));outline-offset:4px}
+.player{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;background:linear-gradient(135deg,#ffffffd9,#ffffff73);border-radius:26px;padding:26px 32px;box-shadow:inset 0 0 0 1px #fff,inset 0 1px 0 #fff,0 0 0 1px oklch(.6 .08 285/.14),0 24px 50px -24px oklch(.45 .13 285/.35)}
 .player p{max-width:none}
 #play{width:72px;height:72px;border:0;border-radius:50%;background:var(--accent);display:grid;place-items:center}#play:hover{background:var(--ink)}#play:disabled{background:#c9c9d8;cursor:default}
 #play::before{content:"";width:20px;height:24px;margin-left:6px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
@@ -78,9 +90,16 @@ th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:
 footer{border-top:1px solid var(--line);padding:44px max(24px,calc(50vw - 590px));font-size:15px;color:var(--quiet)}
 footer>div{display:grid;grid-template-columns:1fr 2fr 1fr;gap:24px 60px}footer strong{color:var(--ink);font-weight:600}
 
-@media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}.mala{--sag:0px;flex-wrap:wrap;justify-content:flex-start;gap:12px;padding:0}.mala::before{display:none}}
-@media(max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.two,footer>div{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:minmax(0,1fr)}.rows p:last-child{text-align:left}section{padding-block:72px}
- nav{gap:16px}nav .btn{display:none}nav div{gap:20px}}
-@media(max-width:520px){body{font-size:17px}.lead{font-size:18px}.plans{grid-template-columns:minmax(0,1fr)}.mala{gap:9px}.mala button{width:44px;height:44px}#listen{padding-top:44px}.player{grid-template-columns:auto minmax(0,1fr);gap:18px;padding:22px 20px}.player .time{display:none}#play{width:58px;height:58px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:760px){
+ .menu{display:block}#links{display:none}
+ #links:popover-open{display:grid;gap:0;position:fixed;inset:76px 14px auto;width:auto;padding:10px 22px 22px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line),0 24px 60px -20px oklch(.4 .1 285/.4)}
+ #links a{font-size:20px;padding:13px 0;border-bottom:1px solid var(--line)}#links [href="/contact"]{margin-top:16px;padding:13px;border:0;text-align:center;font-size:18px}
+ /* three strands under the headline, with Hindi hanging in the middle */
+ #listen{padding-top:34px;gap:22px}.top{position:static;width:auto;gap:14px;padding:0 0 24px}#listen h1{font-size:clamp(35px,10.6cqw,56px)}.top .lead{font-size:18px;max-width:30ch}
+ .mala{aspect-ratio:350/292;max-width:440px;margin:auto}.mala li{left:var(--a);top:var(--b)}.thread{display:none}.thread.small{display:block}
+ .mala button{--s:min(44px,12.6cqw);font-size:19px}.mala [data-when=now]{--s:min(72px,20cqw);font-size:31px}
+ .player{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:16px;padding:24px 20px 26px}.player .time{order:3;margin-top:-6px}#play{width:68px;height:68px;order:2}.say{font-size:25px}#listen .small{text-align:center}}
+@media(max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.two,footer>div{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:minmax(0,1fr)}.rows p:last-child{text-align:left}section{padding-block:72px}}
+@media(max-width:520px){body{font-size:17px}.lead{font-size:18px}.plans{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mala{animation:none}}
 @view-transition{navigation:auto}
