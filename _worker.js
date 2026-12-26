@@ -1,6 +1,6 @@
 // Contact form. Saves each message in the D1 database bound as DB; every other request is a static file.
 // Table: CREATE TABLE messages (id INTEGER PRIMARY KEY, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, name TEXT NOT NULL, email TEXT NOT NULL, message TEXT NOT NULL);
-const say = (status, title, text) => new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><link rel="stylesheet" href="/page.css"><main><h1>${title}</h1><p class="lead">${text}</p></main></html>`, { status, headers: { "content-type": "text/html; charset=utf-8" } });
+const say = (status, title, text) => new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><link rel="stylesheet" href="/page.css"><main class="narrow"><h1>${title}</h1><p class="lead">${text}</p></main></html>`, { status, headers: { "content-type": "text/html; charset=utf-8" } });
 
 export function check(form) {
   const text = name => String(form.get(name) ?? "").trim();

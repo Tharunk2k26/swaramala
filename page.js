@@ -3,9 +3,9 @@
 const $ = id => document.getElementById(id);
 const num = n => n.toLocaleString("en-IN"), rs = n => "₹" + num(n);
 
-$("links").onclick = e => e.currentTarget.hidePopover(); // the phone menu closes on links within the page
+$("links").onclick = e => e.currentTarget.hidePopover?.(); // the phone menu closes on links within the page
 
-if ($("play")) {
+if ($("play") && typeof CLIPS !== "undefined") { // a top-level const is not a property of window
 // One sentence, and you change who says it: tap a bead for the language; choosing a model or a voice appears once there is more than one.
 const button = $("play"), beads = [...document.querySelectorAll("#mala button")], calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const WHEN = { next: "is next, after Hindi.", later: "is planned, after the first six languages." };
@@ -14,11 +14,15 @@ const chosen = name => document.querySelector(`[name=${name}]:checked`)?.value;
 const clips = () => CLIPS.models.flatMap(m => m.clips.map(c => ({ ...c, model: m.name }))).filter(c => c.language === language);
 const clip = () => clips().find(c => c.model === chosen("model") && c.voice === chosen("voice"));
 const clock = s => "0:" + String(Math.round(s)).padStart(2, "0");
-function stop() { audio?.pause(); audio = null; button.classList.remove("on"); button.setAttribute("aria-label", "Play"); }
+const sound = c => new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"') ? c.src : c.wav; // the small file where it can be played
+const ready = {}; // each clip fetched whole in advance: Safari won't stream from a host that ignores range requests, and play starts at once
+for (const c of CLIPS.models.flatMap(m => m.clips)) fetch(sound(c)).then(r => r.ok && r.blob()).then(b => { if (b) ready[c.src] = URL.createObjectURL(b); }).catch(() => {});
+function stop() { const was = audio; audio = null; was?.pause(); button.classList.remove("on"); button.setAttribute("aria-label", "Play"); }
 function start() {
-  const mine = audio = new Audio(clip().src), failed = () => { if (audio === mine) { stop(); $("note").textContent = "The clip didn’t load. Press play to try again."; } };
+  const mine = audio = new Audio(ready[clip().src] || sound(clip())), failed = () => { if (audio === mine) { stop(); $("note").textContent = "The clip didn’t load. Press play to try again."; } };
   button.classList.add("on"); button.setAttribute("aria-label", "Stop"); $("note").textContent = "";
-  mine.onended = () => audio === mine && stop(); mine.onerror = failed; mine.play().catch(failed); wake();
+  mine.onended = mine.onpause = () => audio === mine && stop(); mine.onerror = failed; // a phone call or unplugged headphones pause it
+  mine.play().catch(failed); wake();
 }
 function offer(name, values) { // keeps the earlier choice where it still exists
   const box = $("pick-" + name), at = Math.max(0, values.indexOf(chosen(name)));
@@ -40,6 +44,7 @@ $("mala").onclick = e => { const b = e.target.closest("button"); if (b) { change
 button.onclick = () => audio ? stop() : start();
 beads.forEach(b => { if (CLIPS.languages[b.value]) b.dataset.when = "now"; });
 models(); voices(); show();
+new IntersectionObserver(([e]) => $("mala").classList.toggle("away", !e.isIntersecting)).observe($("mala")); // the wave rests when out of sight
 for (const name of document.querySelectorAll(".wall a")) name.onclick = () => beads.find(b => b.value === name.dataset.lang).click(); // a name in the list finds its bead
 const heard = beads.map(() => 0); // how strongly each bead is sounding, eased so it never jumps
 let tap = null; // a touched bead sends one ripple along the garland
