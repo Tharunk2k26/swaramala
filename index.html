@@ -52,15 +52,34 @@
   </div>
   <div class="player">
     <button id="play" aria-label="Play"></button>
-    <div aria-live="polite"><p class="quiet" id="name">Hindi · हिन्दी</p><p class="say" id="say" lang="hi">आज मौसम बहुत अच्छा है, चलिए बाहर घूमने चलते हैं।</p><p class="quiet" id="means">The weather is lovely today. Come, let’s go out for a walk.</p></div>
-    <p class="time" aria-hidden="true"><span id="at">0:00</span> / <span id="long">0:05</span></p>
+    <div aria-live="polite"><p class="quiet" id="name">Hindi · हिन्दी</p><p class="say" id="say" lang="hi">नमस्ते! स्वरमाला में आपका स्वागत है। बताइए, आज मैं आपकी क्या मदद करूँ?</p><p class="quiet" id="means">Hello! Welcome to Swaramala. Tell me, how can I help you today?</p></div>
+    <p class="time" aria-hidden="true"><span id="at">0:00</span> / <span id="long">0:07</span></p>
     <i id="bar"></i>
   </div>
   <fieldset class="pick" id="pick-model" hidden><legend>Model</legend></fieldset>
   <fieldset class="pick" id="pick-voice" hidden><legend>Voice</legend></fieldset>
-  <noscript><audio controls src="audio/hindi-b81d9c19.wav"></audio></noscript>
+  <noscript><audio controls src="audio/4901871e.wav"></audio></noscript>
   <p class="quiet" id="note" role="status"></p>
-  <p class="small">An unedited clip from our Hindi model, in the voice of a professional speaker from <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p class="small">Unedited clips from our Hindi model, in the voices of two professional speakers from <a href="https://huggingface.co/datasets/ai4bharat/Rasa">Rasa</a> by AI4Bharat, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</section>
+
+<section id="hear" hidden>
+  <div class="stage" id="stage">
+    <canvas id="voice" aria-hidden="true"></canvas>
+    <div id="passes" lang="hi" aria-hidden="true"></div>
+    <div class="intro">
+      <h2>Hear the person. Then hear the copy carry on.</h2>
+      <p class="lead">Two friends talk about Banaras. First you hear their recordings, then our model carries on in their voices.</p>
+    </div>
+    <p class="told" id="told"></p>
+    <p class="gloss" id="gloss"></p>
+    <button id="call" aria-label="Play the conversation"></button>
+    <button id="catch" hidden>This one is real</button>
+  </div>
+  <div class="under">
+    <p class="small">Each line is one take. Our model already knew both speakers, the same two as above. New voices are still in testing.</p>
+    <details class="script"><summary>Read the conversation</summary><ol id="turns"></ol></details>
+  </div>
 </section>
 
 <section id="languages">
