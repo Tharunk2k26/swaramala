@@ -217,7 +217,6 @@ if (T) {
     start(T, stage, from); until = to; over = 0; hover = -1; stage.classList.remove("over"); stage.classList.add("live");
   };
   const one = n => go(T.turns[n].from, T.turns[n].to + .25);
-  $("turns").innerHTML = T.turns.map((t, n) => `<li><button data-turn="${n}"><b>${t.who}<small>${t.real ? "recorded" : "our model"}</small></b><span lang="hi">${t.say}</span><span>${t.means}</span></button></li>`).join("");
   $("turns").onclick = e => { const b = e.target.closest("button"); if (b) { stage.scrollIntoView({ block: "end", behavior: calm ? "auto" : "smooth" }); one(+b.dataset.turn); } };
   $("call").onclick = () => { if (take) return stop(); if (!resume) caught = -1; go(resume); };
   $("catch").onclick = () => { let n = passes.findLastIndex(p => p.in <= held); n = passes[n].turn; caught = held - T.turns[n].from < .7 && n > 4 ? n - 1 : n; $("catch").hidden = true; }; // a late tap means the line before
