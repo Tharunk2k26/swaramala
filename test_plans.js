@@ -12,4 +12,7 @@ for (const p of PLANS) {
   const card = html.split("<article>").find(a => a.includes(`id="see-${p.id}"`));
   for (const s of [p.name + "<", "₹" + p.price.toLocaleString("en-IN") + "<", `<strong>${lakh[p.id]}</strong>`, p.extra ? `₹${p.extra} per` : "no extra use", p.voices ? `<strong>${p.voices}</strong> copied voice` : "ready-made voices only"]) assert(card.includes(s), p.name + " card in prices.html is missing " + s);
 }
+// the home page repeats the plans in one line each
+const home = require("fs").readFileSync(__dirname + "/index.html", "utf8");
+for (const p of PLANS) assert(home.includes(`<h3>${p.name}</h3><p class="rs">₹${p.price.toLocaleString("en-IN")}</p><p>${lakh[p.id]} characters` + (p.voices ? `, ${p.voices} copied voices` : " a month")), p.name + " on the home page disagrees with plans.js");
 console.log("ok");

@@ -40,6 +40,7 @@ $("mala").onclick = e => { const b = e.target.closest("button"); if (b) { change
 button.onclick = () => audio ? stop() : start();
 beads.forEach(b => { if (CLIPS.languages[b.value]) b.dataset.when = "now"; });
 models(); voices(); show();
+for (const name of document.querySelectorAll(".wall a")) name.onclick = () => beads.find(b => b.value === name.dataset.lang).click(); // a name in the list finds its bead
 const heard = beads.map(() => 0); // how strongly each bead is sounding, eased so it never jumps
 let tap = null; // a touched bead sends one ripple along the garland
 let running = false; const wake = () => { if (!running) { running = true; requestAnimationFrame(follow); } }; // one loop at a time
