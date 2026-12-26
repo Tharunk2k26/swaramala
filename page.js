@@ -8,7 +8,7 @@ $("links").onclick = e => e.currentTarget.hidePopover(); // the phone menu close
 if ($("play")) {
 // One sentence, and you change who says it: tap a bead for the language; choosing a model or a voice appears once there is more than one.
 const button = $("play"), beads = [...document.querySelectorAll("#mala button")], calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const WHEN = { next: "is next. Its recordings are gathered.", later: "is planned, after the first six languages." };
+const WHEN = { next: "is next, after Hindi.", later: "is planned, after the first six languages." };
 let language = "Hindi", audio = null;
 const chosen = name => document.querySelector(`[name=${name}]:checked`)?.value;
 const clips = () => CLIPS.models.flatMap(m => m.clips.map(c => ({ ...c, model: m.name }))).filter(c => c.language === language);

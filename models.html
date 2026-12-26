@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice models for Indian languages, and how to call them | Swaramala</title>
-<meta name="description" content="Meet Swaramala’s four voice models: Hindi, more Indian languages, voice cloning with permission, and all 22 scheduled languages. See a preview of the API.">
+<title>Swaramala’s four planned voice models for Indian languages</title>
+<meta name="description" content="Swaramala’s four planned voice models: Hindi, five more languages, voice copying with permission, then all 22. None can be used yet.">
 <link rel="canonical" href="https://swaramala.pages.dev/models">
 <link rel="icon" href="favicon.svg">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Swaramala">
-<meta property="og:title" content="Voice models for Indian languages, and how to call them | Swaramala"><meta property="og:description" content="Meet Swaramala’s four voice models: Hindi, more Indian languages, voice cloning with permission, and all 22 scheduled languages. See a preview of the API.">
+<meta property="og:title" content="Swaramala’s four planned voice models for Indian languages"><meta property="og:description" content="Swaramala’s four planned voice models: Hindi, five more languages, voice copying with permission, then all 22. None can be used yet.">
 <meta property="og:url" content="https://swaramala.pages.dev/models">
 <meta property="og:image" content="https://swaramala.pages.dev/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..700&family=Anek+Devanagari:wght@400..700&display=swap">
@@ -19,11 +19,11 @@
 <main>
 <section>
   <h1>Models</h1>
-  <p class="lead">Four models, built one on top of the other.</p>
+  <p class="lead">Four models, one step at a time.</p>
   <ul class="rows">
-    <li><h3>Mayur <span lang="hi">मयूर</span></h3><p>Reads Hindi aloud. <a href="/#listen">Hear it</a></p><p class="quiet">In training</p></li>
-    <li><h3>Bagh <span lang="hi">बाघ</span></h3><p>Adds Marathi, Tamil, Telugu, Bengali and Kannada.</p><p class="quiet">Next, once Hindi is clear</p></li>
-    <li><h3>Gaj <span lang="hi">गज</span></h3><p>Hears someone for a few seconds, then says new words in their voice, with their permission.</p><p class="quiet">In testing</p></li>
+    <li><h3>Mayur <span lang="hi">मयूर</span></h3><p>Reads Hindi aloud. <a href="/#listen">Hear it</a></p><p class="quiet on">In training</p></li>
+    <li><h3>Bagh <span lang="hi">बाघ</span></h3><p>Adds Marathi, Tamil, Telugu, Bengali and Kannada.</p><p class="quiet">Next, after Hindi</p></li>
+    <li><h3>Gaj <span lang="hi">गज</span></h3><p>Hears someone for a few seconds, then says new words in their voice, with their permission.</p><p class="quiet on">In testing</p></li>
     <li><h3>Kamal <span lang="hi">कमल</span></h3><p>All <a href="/#languages">22 scheduled languages</a> together.</p><p class="quiet">Planned</p></li>
   </ul>
 </section>
@@ -32,7 +32,7 @@
   <div><h2>Copying a voice</h2><p>Gaj will need three things from you:</p>
   <ul class="dots"><li>A clear recording, 3 to 8 seconds long</li><li>The exact words spoken in it</li><li>The speaker’s permission</li></ul>
   <p>A voice belongs to the person who speaks with it. You must have their permission before you upload it.</p></div>
-  <div><h2>Calling it from your app</h2><p>A preview of the API, where “priya” stands for a voice you have added:</p>
+  <div><h2>Using it from your app</h2><p>A preview that doesn’t work yet. “priya” stands for the voice you choose:</p>
   <pre tabindex="0" id="code">curl $SWARAMALA_URL/v1/audio/speech \
   -H "Authorization: Bearer $API_KEY" \
   -d '{"text": "नमस्ते, आप कैसे हैं?",
